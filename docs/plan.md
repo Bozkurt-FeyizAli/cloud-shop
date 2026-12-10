@@ -4,8 +4,9 @@ Tek kişilik proje. Her adım bitince işaretle; sonuçları ve tarihleri en alt
 
 ## Adımlar
 - [x] **0. Repo ve sadeleştirme** — yeni repo, backend yeniden yazıldı (Entra'ya hazır), frontend budandı
-- [ ] **1. Hesaplar ve güvenlik ağı** — Azure ve AWS'de 5 $ bütçe alarmı (📸 1–2); Azure CLI, AWS CLI,
-      Terraform ve Docker kurulumu; Entra'da app registration açılabiliyor mu kontrol et
+- [ ] **1. Hesaplar ve güvenlik ağı** — rehber: `docs/adim1_hesaplar.md`. Azure ve AWS'de 5 $ bütçe
+      alarmı (📸 1–2); araçlar (Terraform, AWS CLI, Azure CLI `~/.local` altına kuruldu, JDK 17 apt ile);
+      Entra'da app registration açılabiliyor mu kontrol et. Docker gerekmiyor (imajı CI oluşturur).
 - [ ] **2. Terraform temeli** — state için Storage hesabı (elle, README'de gerekçeli); `infra/azure`,
       `infra/aws` iskeleti, provider'lar, remote backend
 - [ ] **3. Azure çekirdeği** — resource group, Log Analytics, Container Apps env + app, MySQL, Key Vault,
