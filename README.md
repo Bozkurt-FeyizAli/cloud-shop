@@ -30,7 +30,7 @@ _TODO: diagram (docs/img/architecture.png)_
 ```
 backend/    Spring Boot API (see docs/api.md for the endpoints)
 frontend/   Angular app
-infra/      Terraform: azure/ and aws/            (TODO)
+infra/      Terraform: azure/ and aws/ stacks, bootstrap/ script for the state storage
 functions/  AWS Lambda source                      (TODO)
 .github/    GitHub Actions workflows               (TODO)
 docs/       API contract, decisions, plan, presentation notes (Turkish)
@@ -63,7 +63,11 @@ _TODO_
 
 ## Resources created by hand
 
-_TODO (e.g. the Terraform state storage account, with justification)_
+| Resource | How | Why not Terraform |
+|---|---|---|
+| Resource group `rg-cloudshop-tfstate` + storage account `stcloudshoptf03737` (container `tfstate`) | `infra/bootstrap/state-storage.sh` | Holds the Terraform state itself; Terraform cannot store its state in a resource it has not created yet. Shared keys disabled, Entra auth only, versioning + soft delete. |
+| Budget alerts (Azure, AWS) | Portal | Required before any resource is created. |
+| AWS IAM user `cloud-shop-admin` (console + MFA, no access keys) | Console | Used only for local `aws login`; CI uses an OIDC role instead. |
 
 ## Cost
 

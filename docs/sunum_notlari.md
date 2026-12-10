@@ -51,7 +51,7 @@ Sırayla göster (önceden prova et, ürün/kategori hazır olsun):
 | 1 | Azure bütçe alarmı (5 $) ekranı | Kurulumdan **önce** | ✅ `img/azure-budget1.png`, `azure-budget2.png` (80/100 gerçekleşen + 100 tahmin) |
 | 2 | AWS budget (5 $) ekranı | Kurulumdan **önce** | ✅ `img/aws-budget.png` |
 | 3 | Entra app registration: expose an API (scope), app role `Admin`, kullanıcıya atama | Giriş adımı | ☐ |
-| 4 | Terraform remote state container'ı (Azure Storage) | Terraform adımı | ☐ |
+| 4 | Terraform remote state container'ı (Azure Storage) | Terraform adımı | ☐ (hazır: `stcloudshoptf03737/tfstate`, içinde azure.tfstate + aws.tfstate) |
 | 5 | `terraform plan` çıktısı PR yorumunda | CI adımı | ☐ |
 | 6 | Başarılı deploy run'ı (Actions) | CI adımı | ☐ |
 | 7 | Azure federated credential + AWS OIDC role ekranı | CI adımı | ☐ |
@@ -139,6 +139,11 @@ atıp güvenlik açıklarını kapatmaktı; sonra bulut parçalarını ekledim."
 ---
 
 ## 7. Sık sorulabilecek sorular (hazırlık)
+- *Neden Polonya?* Öğrenci aboneliği sadece 5 Avrupa bölgesine izin veriyor (Azure Policy);
+  MySQL'in küçük (B1ms) sürümü bunlardan sadece Polonya ve İspanya'da var. Videoda policy ekranı
+  gösterilebilir — "bulut kısıtlarına göre mimari kararı" iyi bir konuşma noktası.
+- *State neden Azure'da, AWS stack'ininki bile?* Tek yerde, tek erişim modeli (Entra + RBAC),
+  blob lease ile kilit; CI zaten iki buluta da OIDC ile giriyor.
 - *Token'ı backend nasıl doğruluyor?* Entra'nın public key'leri (JWKS) ile imza; ayrıca issuer,
   audience (bizim API'nin client id'si) ve süre kontrolü. Spring Security resource server.
 - *Admin kim?* Entra app role `Admin` atanan kullanıcı; token'da `roles` claim'i gelir.

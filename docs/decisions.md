@@ -48,3 +48,18 @@ iç notlar (`docs/`) Türkçe.
 Identity Center için AWS Organizations gerekiyor (free plan hesapta kısıtlı olabilir). AWS CLI'ın
 yeni `aws login` komutu konsol girişinden kısa ömürlü kimlik alıyor; kalıcı access key yok.
 Root sadece faturalama/MFA için. CI ayrı: GitHub OIDC → IAM role.
+
+**D10 — Azure bölgesi: Poland Central (10 Ara).**
+Azure for Students politikası sadece norwayeast, francecentral, switzerlandnorth, polandcentral,
+spaincentral'a izin veriyor. MySQL Flexible B1ms bunlardan yalnızca polandcentral ve spaincentral'da
+açılabiliyor (`az mysql flexible-server list-skus`). Tüm Azure kaynakları polandcentral'da.
+State depolaması francecentral'da kaldı (bağımsız). AWS: eu-central-1 (Frankfurt).
+
+**D11 — Terraform state: tek Azure Storage, iki anahtar (10 Ara).**
+`stcloudshoptf03737/tfstate` içinde `azure.tfstate` ve `aws.tfstate`. Bootstrap script'iyle elle
+(tek elle yapılan kaynak; README'de gerekçeli). Paylaşılan anahtar kapalı, erişim Entra + RBAC,
+blob versiyonlama + 14 gün soft delete. Kilit: Azure blob lease.
+
+**D12 — Static Web Apps bu abonelikte açılamıyor (10 Ara) → arayüz barındırma kararı bekliyor.**
+SWA sadece westeurope/eastus2/westus2/centralus/eastasia'da kurulabiliyor; hepsi politikayla yasak.
+Seçenekler: (A) Azure Storage static website (polandcentral), (B) AWS S3 (private) + CloudFront.

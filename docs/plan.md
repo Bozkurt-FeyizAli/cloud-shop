@@ -7,7 +7,7 @@ Tek kişilik proje. Her adım bitince işaretle; sonuçları ve tarihleri en alt
 - [ ] **1. Hesaplar ve güvenlik ağı** — rehber: `docs/adim1_hesaplar.md`. Azure ve AWS'de 5 $ bütçe
       alarmı (📸 1–2); araçlar (Terraform, AWS CLI, Azure CLI `~/.local` altına kuruldu, JDK 17 apt ile);
       Entra'da app registration açılabiliyor mu kontrol et. Docker gerekmiyor (imajı CI oluşturur).
-- [ ] **2. Terraform temeli** — state için Storage hesabı (elle, README'de gerekçeli); `infra/azure`,
+- [x] **2. Terraform temeli** — state için Storage hesabı (elle, README'de gerekçeli); `infra/azure`,
       `infra/aws` iskeleti, provider'lar, remote backend
 - [ ] **3. Azure çekirdeği** — resource group, Log Analytics, Container Apps env + app, MySQL, Key Vault,
       managed identity, Static Web App; backend imajı GHCR'de
@@ -35,3 +35,7 @@ Tek kişilik proje. Her adım bitince işaretle; sonuçları ve tarihleri en alt
 - 2026-12-10: `az login` tamam. Entra app registration testi ✅ (oluşturuldu, silindi).
 - 2026-12-10: AWS CLI girişi `aws login` ile, profil `cloud-shop` → `user/cloud-shop-admin`,
   bölge eu-central-1; diskte kalıcı anahtar yok. Adım 1'de kalan: root ve IAM kullanıcısı MFA teyidi.
+- 2026-12-10: Adım 2 bitti. State: `stcloudshoptf03737` (francecentral, bootstrap script).
+  `infra/azure` (azurerm 4.81, azuread 3.10) ve `infra/aws` (aws 6.75) init/apply çalışıyor;
+  AWS provider `aws login` profilini kullanabiliyor. Azure RG `rg-cloudshop` polandcentral'da.
+  Bölge kısıtı ve SWA sorunu: decisions D10, D12.
