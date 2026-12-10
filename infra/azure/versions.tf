@@ -1,5 +1,5 @@
 terraform {
-  required_version = ">= 1.9"
+  required_version = ">= 1.11" # write-only arguments (secrets kept out of state)
 
   required_providers {
     azurerm = {
@@ -12,7 +12,16 @@ terraform {
     }
     random = {
       source  = "hashicorp/random"
-      version = "~> 3.6"
+      version = "~> 3.7" # ephemeral random_password
+    }
+    # Used only where azurerm has no argument yet (Container Apps environment mode).
+    azapi = {
+      source  = "Azure/azapi"
+      version = "~> 2.0"
+    }
+    time = {
+      source  = "hashicorp/time"
+      version = "~> 0.12"
     }
   }
 

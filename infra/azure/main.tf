@@ -3,6 +3,16 @@ locals {
     project    = "cloud-shop"
     managed-by = "terraform"
   }
+  # Globally unique names (Key Vault, storage, MySQL) get a short stable suffix.
+  suffix = random_string.suffix.result
+}
+
+data "azurerm_client_config" "current" {}
+
+resource "random_string" "suffix" {
+  length  = 5
+  upper   = false
+  special = false
 }
 
 # Resource providers that were not registered on the student subscription yet.

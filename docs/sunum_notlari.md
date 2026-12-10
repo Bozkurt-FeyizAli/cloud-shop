@@ -55,7 +55,7 @@ Sırayla göster (önceden prova et, ürün/kategori hazır olsun):
 | 5 | `terraform plan` çıktısı PR yorumunda | CI adımı | ☐ |
 | 6 | Başarılı deploy run'ı (Actions) | CI adımı | ☐ |
 | 7 | Azure federated credential + AWS OIDC role ekranı | CI adımı | ☐ |
-| 8 | Key Vault secrets listesi (değerler gizli) + Container App'te secret referansı | Sır adımı | ☐ |
+| 8 | Key Vault secrets listesi (değerler gizli) + Container App'te secret referansı + `terraform state show` çıktısında şifre yok | Sır adımı | ☐ |
 | 9 | S3 bucket "Block all public access: On" | AWS adımı | ☐ |
 | 10 | Lambda'nın S3 tetikleyicisi + CloudWatch log satırı | AWS adımı | ☐ |
 | 11 | GA4 Realtime'da `add_to_cart` | GA4 adımı | ☐ |
@@ -68,7 +68,7 @@ Sırayla göster (önceden prova et, ürün/kategori hazır olsun):
 
 | Parça | Bulut / servis | Neden |
 |---|---|---|
-| Arayüz (Angular) | Azure Static Web Apps (Free) | Statik dosya + global CDN, ücretsiz plan yeter |
+| Arayüz (Angular) | Azure Storage static website | Statik dosyalar için en ucuz yol. Static Web Apps öğrenci aboneliğinin izinli bölgelerinde yok (Azure Policy) |
 | API (Spring Boot) | Azure Container Apps (Consumption) | Docker imajı çalıştırır, kimse kullanmazken **sıfıra iner**, aylık ücretsiz kota var |
 | Veritabanı | Azure Database for MySQL Flexible Server (B1ms) | Eski proje MySQL; kod değişmeden taşındı. Öğrenci hesabında 12 ay ücretsiz (doğrulanacak) |
 | Sırlar | Azure Key Vault | DB şifresi vb. burada; uygulama managed identity ile okur |
@@ -125,7 +125,7 @@ atıp güvenlik açıklarını kapatmaktı; sonra bulut parçalarını ekledim."
 
 | Kalem | Tahmin / ay | Not |
 |---|---|---|
-| Static Web Apps Free | 0 $ | |
+| Storage static website | ~0,01 $ | Birkaç MB dosya + az trafik |
 | Container Apps (consumption) | 0 $ | Ücretsiz kota: 180k vCPU-sn, 360k GiB-sn, 2M istek |
 | MySQL Flexible B1ms | 0 $ (12 ay) | Ücretsiz teklif yoksa ~12–15 $/ay → **yalnızca demo günleri açık tut** |
 | Key Vault | ~0,01 $ | İşlem başı ücret |
@@ -147,11 +147,20 @@ atıp güvenlik açıklarını kapatmaktı; sonra bulut parçalarını ekledim."
 - *Token'ı backend nasıl doğruluyor?* Entra'nın public key'leri (JWKS) ile imza; ayrıca issuer,
   audience (bizim API'nin client id'si) ve süre kontrolü. Spring Security resource server.
 - *Admin kim?* Entra app role `Admin` atanan kullanıcı; token'da `roles` claim'i gelir.
-- *DB şifresi nerede?* Terraform rastgele üretir → Key Vault'a yazar → Container App managed
-  identity ile Key Vault referansı olarak okur. Kodda ve repoda yok.
-- *Terraform state'te şifre olmuyor mu?* Oluyor; bu yüzden state private bir Storage container'da,
-  erişim sadece bana ve CI kimliğine açık.
+- *DB şifresi nerede?* Terraform apply sırasında rastgele üretir → MySQL'e ve Key Vault'a gönderir →
+  Container App onu managed identity ile **Key Vault referansı** olarak okur. Kodda, repoda,
+  app ayarlarında düz metin olarak yok.
+- *Terraform state'te şifre olmuyor mu?* **Olmuyor.** Şifre `ephemeral` kaynakla üretilip sadece
+  write-only alanlara (`administrator_password_wo`, `value_wo`) gidiyor; state ve plan'da hiç yer
+  almıyor. (Videoda: `terraform state show` çıktısında şifre alanının boş olduğunu göster.)
+  State yine de private, Entra korumalı bir Storage'da.
 - *Neden Container Apps, App Service değil?* Sıfıra inebiliyor; App Service ücretsiz planda Java
   container için yetersiz/her zaman açık.
 - *Soğuk başlangıç?* İlk istek 20–40 sn sürebilir (Java + sıfırdan kalkış). Demo öncesi bir kez
   çağırıp ısıtırım.
+
+## 8. Yolda karşılaşılan sorunlar (videoda 1 dk'lık "öğrendiklerim" için iyi malzeme)
+- Öğrenci aboneliği sadece 5 bölgeye izin veriyor → Static Web Apps yok, MySQL sadece Polonya/İspanya.
+- Container Apps ortamı varsayılan "Express" modda açıldı, Key Vault referanslarını reddetti →
+  ortam modunu azapi ile açıkça seçtim (Terraform'da provider eksikliğini başka provider ile kapatma).
+- Bölge başına tek ortam kotası → deneme ortamlarının silinmesini beklemek gerekti.

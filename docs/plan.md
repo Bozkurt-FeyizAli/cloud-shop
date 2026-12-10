@@ -39,3 +39,7 @@ Tek kişilik proje. Her adım bitince işaretle; sonuçları ve tarihleri en alt
   `infra/azure` (azurerm 4.81, azuread 3.10) ve `infra/aws` (aws 6.75) init/apply çalışıyor;
   AWS provider `aws login` profilini kullanabiliyor. Azure RG `rg-cloudshop` polandcentral'da.
   Bölge kısıtı ve SWA sorunu: decisions D10, D12.
+- 2026-12-10: Adım 3 (Azure çekirdeği) altyapısı kuruldu: MySQL B1ms + `shop` DB, Key Vault (RBAC),
+  API kimliği, Container Apps ortamı (azapi, WorkloadProfiles) + API (yer tutucu imaj, HTTP 200),
+  arayüz depolaması (static website). Doğrulama: secret sadece KV referansı; şifre state'te yok;
+  plan farkı yok. Kalan: gerçek imaj ve arayüz dosyaları (CI / GHCR gerekiyor), Entra (adım 4).

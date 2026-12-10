@@ -9,3 +9,18 @@ variable "project" {
   type        = string
   default     = "cloudshop"
 }
+
+variable "api_image" {
+  description = <<-EOT
+    Container image of the API. Terraform only sets the first image (a placeholder that
+    listens on 8080); the CI pipeline deploys the real image from GHCR afterwards.
+  EOT
+  type        = string
+  default     = "docker.io/nginxinc/nginx-unprivileged:alpine"
+}
+
+variable "db_password_version" {
+  description = "Bump this number to rotate the MySQL admin password (write-only, never in state)."
+  type        = number
+  default     = 1
+}
