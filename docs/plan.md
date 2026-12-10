@@ -9,7 +9,7 @@ Tek kişilik proje. Her adım bitince işaretle; sonuçları ve tarihleri en alt
       Entra'da app registration açılabiliyor mu kontrol et. Docker gerekmiyor (imajı CI oluşturur).
 - [x] **2. Terraform temeli** — state için Storage hesabı (elle, README'de gerekçeli); `infra/azure`,
       `infra/aws` iskeleti, provider'lar, remote backend
-- [ ] **3. Azure çekirdeği** — resource group, Log Analytics, Container Apps env + app, MySQL, Key Vault,
+- [x] **3. Azure çekirdeği** — resource group, Log Analytics, Container Apps env + app, MySQL, Key Vault,
       managed identity, Static Web App; backend imajı GHCR'de
 - [x] **4. Entra ID** — app registration (SPA redirect + expose API + app role Admin), Terraform `azuread`
       provider ile; kendine Admin rolü ata; uçtan uca giriş testi
@@ -48,3 +48,9 @@ Tek kişilik proje. Her adım bitince işaretle; sonuçları ve tarihleri en alt
   (object id `TF_VAR_admin_object_ids` ile, repoda değil). Yerel uçtan uca test ✅: Microsoft girişi,
   admin linkleri, kategori + ürün ekleme, sepet → sipariş, stok 5→3.
   Video için yapılacak: ikinci (admin olmayan) test kullanıcısı — portalda elle, README'ye yazılacak.
+- 2026-12-10: GitHub repo (public) `Bozkurt-FeyizAli/cloud-shop`; push öncesi tüm geçmiş tarandı (temiz).
+  PR #1 merge edildi; `api-image` iş akışı imajı GHCR'ye yayınladı (paket public, anonim çekilebiliyor).
+  **İlk bulut çalıştırması ✅:** API gerçek imajla (MySQL + Key Vault referansı çalışıyor),
+  arayüz static website'a elle yüklendi (prod derleme + yer tutucular sed ile). Site:
+  `https://stcloudshopwebsekri.z36.web.core.windows.net`. Bu elle deploy adımları adım 7'de CI'a taşınacak.
+  Not: static website derin linklerde içerik doğru ama HTTP durumu 404 (bilinen sınırlama).

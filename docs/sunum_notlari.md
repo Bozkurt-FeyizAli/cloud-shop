@@ -167,8 +167,15 @@ atıp güvenlik açıklarını kapatmaktı; sonra bulut parçalarını ekledim."
    `roles` → `ROLE_Admin`. Kullanıcı tablosuna `oid` ile kaydedilir — şifre bizde hiç yok.
 5. Gösterim: tarayıcı DevTools → Network → bir istekteki Bearer token'ı jwt.ms'de aç (roles, aud, iss).
 
+## 7c. Adresler (demo öncesi kontrol et; destroy/apply sonrası değişebilir)
+- Site: `terraform -chdir=infra/azure output -raw web_url`
+- API: `terraform -chdir=infra/azure output -raw api_url` (+ `/api/health`)
+- Demo öncesi API'yi ısıt: `curl <api_url>/api/health` (soğuk başlangıç ~20 sn)
+
 ## 8. Yolda karşılaşılan sorunlar (videoda 1 dk'lık "öğrendiklerim" için iyi malzeme)
 - Öğrenci aboneliği sadece 5 bölgeye izin veriyor → Static Web Apps yok, MySQL sadece Polonya/İspanya.
 - Container Apps ortamı varsayılan "Express" modda açıldı, Key Vault referanslarını reddetti →
   ortam modunu azapi ile açıkça seçtim (Terraform'da provider eksikliğini başka provider ile kapatma).
 - Bölge başına tek ortam kotası → deneme ortamlarının silinmesini beklemek gerekti.
+- İlk girişte paralel istekler aynı kullanıcıyı iki kez eklemeye çalıştı (500) → testle yeniden
+  üretildi, ayrı kısa transaction + çakışmada okuma ile düzeltildi.
