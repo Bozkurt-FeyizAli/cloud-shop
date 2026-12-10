@@ -64,6 +64,12 @@ class ApiTest {
     }
 
     @Test
+    void badPublicParameterIs400Not401() throws Exception {
+        mvc.perform(get("/api/products").param("categoryId", "undefined")).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/categories/abc")).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void meReportsAdminFlag() throws Exception {
         mvc.perform(get("/api/me").with(admin())).andExpect(status().isOk())
                 .andExpect(jsonPath("$.admin").value(true)).andExpect(jsonPath("$.email").value("admin@test"));
