@@ -48,8 +48,8 @@ Sırayla göster (önceden prova et, ürün/kategori hazır olsun):
 
 | # | Ne | Ne zaman | Durum |
 |---|---|---|---|
-| 1 | Azure bütçe alarmı (5 $) ekranı | Kurulumdan **önce** | ☐ |
-| 2 | AWS budget (5 $) ekranı | Kurulumdan **önce** | ☐ |
+| 1 | Azure bütçe alarmı (5 $) ekranı | Kurulumdan **önce** | ✅ `img/azure-budget1.png`, `azure-budget2.png` (80/100 gerçekleşen + 100 tahmin) |
+| 2 | AWS budget (5 $) ekranı | Kurulumdan **önce** | ✅ `img/aws-budget.png` |
 | 3 | Entra app registration: expose an API (scope), app role `Admin`, kullanıcıya atama | Giriş adımı | ☐ |
 | 4 | Terraform remote state container'ı (Azure Storage) | Terraform adımı | ☐ |
 | 5 | `terraform plan` çıktısı PR yorumunda | CI adımı | ☐ |

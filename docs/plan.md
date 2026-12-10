@@ -29,3 +29,6 @@ Tek kişilik proje. Her adım bitince işaretle; sonuçları ve tarihleri en alt
 ## Günlük
 - 2026-12-10: Yeni repo `cloud-shop`. Backend sıfırdan (Spring Boot 3.4, Java 17, Entra resource
   server, 5 API testi geçti). Frontend budama + MSAL + GA4 servis.
+- 2026-12-10: Bütçe alarmları kuruldu (Azure 5 $, AWS 5 $), ekran görüntüleri `docs/img/`
+  (kişisel bilgiler kapatıldı; orijinaller `docs/img/raw/`, git dışı). Araçlar kuruldu.
+  Azure aboneliği kişisel Microsoft hesabının **Default Directory**'sinde (üniversite tenant'ı değil).

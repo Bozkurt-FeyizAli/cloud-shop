@@ -18,6 +18,8 @@ token'ın audience'ı bu kaydın client id'si. `requestedAccessTokenVersion = 2`
 `https://login.microsoftonline.com/<tenant>/v2.0` olsun. Kullanıcı tablosu `oid` claim'i ile eşlenir.
 Alternatif (iki ayrı kayıt: SPA + API) daha "doğru" ama ödev için gereksiz karmaşık.
 Risk: üniversite tenant'ında app registration kapalı olabilir → o zaman Entra External ID tenant.
+Güncelleme (10 Ara): abonelik kişisel hesabın Default Directory'sinde; kullanıcı tenant sahibi,
+bu yüzden app registration ve app role ataması büyük ihtimalle serbest (1.5 testiyle doğrulanacak).
 
 **D4 — Backend: Azure Container Apps (consumption), imaj GHCR'de (10 Ara).**
 Sıfıra iner, ücretsiz kota var. Azure Container Registry Basic ~5 $/ay olduğu için imaj GitHub

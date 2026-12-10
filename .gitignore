@@ -26,3 +26,6 @@ crash.log
 .vscode/
 .idea/
 .DS_Store
+
+# Unredacted screenshots stay local
+docs/img/raw/
