@@ -89,18 +89,40 @@ az ad app create --display-name cloud-shop-test --query appId -o tsv
 
 Sonucu Claude'a söyle; decisions.md D3'e yazılacak.
 
-## 1.6 AWS'ye CLI ile giriş (sadece kurulum aşaması için)
+## 1.6 AWS'ye CLI ile giriş (`aws login`, kalıcı anahtar yok)
 
-Root anahtarı yerine, sadece senin bilgisayarında kullanılacak kısa ömürlü giriş:
-AWS konsolu → **IAM Identity Center** → Enable → kendine bir kullanıcı + `AdministratorAccess`
-permission set. Sonra:
+Root hesabı günlük işte kullanılmaz. Kendine yönetici bir IAM kullanıcısı aç, CLI'a onunla gir.
+Bölge (region): **eu-central-1 (Frankfurt)** — Türkiye'ye yakın, tüm servisler var.
+
+**Konsolda (root ile):**
+1. Sağ üstten bölgeyi **Europe (Frankfurt) eu-central-1** yap.
+2. Aramaya **IAM** → sol menü **Users** → **Create user**.
+   - User name: `cloud-shop-admin`
+   - ✅ *Provide user access to the AWS Management Console*
+   - *I want to create an IAM user* seçeneği
+   - Console password: *Custom password* (güçlü bir şifre; şifre yöneticine kaydet),
+     *Users must create a new password at next sign-in* kutusunu **kaldır**
+3. **Next** → *Attach policies directly* → `AdministratorAccess` işaretle → **Next** → **Create user**.
+4. Çıkan sayfadaki **Console sign-in URL**'i not al (`https://<hesap-no>.signin.aws.amazon.com/console`).
+5. Kullanıcıyı aç → **Security credentials** → **Assign MFA device** → telefondaki doğrulama
+   uygulaması. (Yönetici yetkili kullanıcıda MFA şart.)
+6. **Access keys oluşturma.** Gerek yok.
+
+**Terminalde (Claude başlatır):**
 
 ```bash
-aws configure sso
+aws login --profile cloud-shop --region eu-central-1
 ```
 
-(Bu adımı Claude ile birlikte yapabiliriz. CI tarafı ise OIDC ile ayrı kurulacak; orada hiç
-kalıcı anahtar olmayacak.)
+Tarayıcı açılır → `cloud-shop-admin` ile gir (root ile değil) → izin ver. Kontrol:
+
+```bash
+aws sts get-caller-identity --profile cloud-shop
+```
+
+`Arn` sonunda `user/cloud-shop-admin` görünmeli.
+
+CI (GitHub Actions) bunu kullanmaz; orada ayrı bir OIDC rolü olacak (adım 7).
 
 ## Bitti sayılması için
 - [x] 📸 azure-budget1/2.png
@@ -109,4 +131,5 @@ kalıcı anahtar olmayacak.)
 - [x] JDK 17 kurulu
 - [x] `az login` çalıştı, abonelik görünüyor
 - [x] Entra app registration testi: ✅ açık
-- [ ] `aws sts get-caller-identity` çalışıyor (SSO ile)
+- [ ] IAM kullanıcısı `cloud-shop-admin` + MFA
+- [ ] `aws sts get-caller-identity --profile cloud-shop` çalışıyor

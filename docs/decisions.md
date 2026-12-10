@@ -43,3 +43,8 @@ sipariş, admin ürün/kategori/sipariş listesi.
 
 **D8 — Dil (10 Ara).** Arayüz Türkçe. README İngilizce (ödev metni İngilizce, hoca okuyacak);
 iç notlar (`docs/`) Türkçe.
+
+**D9 — AWS: bölge eu-central-1; yerel CLI girişi `aws login` + IAM kullanıcısı (10 Ara).**
+Identity Center için AWS Organizations gerekiyor (free plan hesapta kısıtlı olabilir). AWS CLI'ın
+yeni `aws login` komutu konsol girişinden kısa ömürlü kimlik alıyor; kalıcı access key yok.
+Root sadece faturalama/MFA için. CI ayrı: GitHub OIDC → IAM role.
