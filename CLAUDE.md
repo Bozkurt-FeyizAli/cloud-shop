@@ -26,5 +26,7 @@ Bulut Bilişim dersi proje ödevi (tek kişi: Feyiz Ali Bozkurt). Küçük bir e
   çıkınca `docs/sunum_notlari.md`.
 
 ## Ortam notları
-- Makinede Java 11 var; Spring Boot 3 için JDK 17 gerekli (`sudo apt install openjdk-17-jdk`).
-- Docker, Terraform, Azure CLI, AWS CLI henüz kurulu değil (plan adım 1).
+- Varsayılan `java` 11; JDK 17 kurulu: backend için `JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64 ./mvnw test`.
+- Terraform, Azure CLI (venv: `~/.local/azure-cli`), AWS CLI (`~/.local/aws-cli`) sudo'suz `~/.local/bin` altında.
+- sudo şifre ister: sudo gereken komutu kullanıcının terminalinde çalıştır, şifreyi kullanıcı girer.
+- Docker yok ve gerekmiyor (imaj CI'da oluşturulur).
