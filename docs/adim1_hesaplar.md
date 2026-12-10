@@ -114,7 +114,10 @@ Bölge (region): **eu-central-1 (Frankfurt)** — Türkiye'ye yakın, tüm servi
 aws login --profile cloud-shop --region eu-central-1
 ```
 
-Tarayıcı açılır → `cloud-shop-admin` ile gir (root ile değil) → izin ver. Kontrol:
+Tarayıcıda "AWS sign-ins" seçim ekranı açılır. Root kartına **tıklama**: **New sign-in** →
+IAM user → `cloud-shop-admin` ile gir → listede çıkan o karta tıkla → izin ver.
+Terminal "AWS skills / MCP server" kurmayı sorarsa **n** (Claude'a AWS yetkisi vermeye gerek yok).
+Profil yanlışlıkla root'a bağlandıysa komutu tekrar çalıştır, "overwrite?" sorusuna **y**. Kontrol:
 
 ```bash
 aws sts get-caller-identity --profile cloud-shop
@@ -131,5 +134,6 @@ CI (GitHub Actions) bunu kullanmaz; orada ayrı bir OIDC rolü olacak (adım 7).
 - [x] JDK 17 kurulu
 - [x] `az login` çalıştı, abonelik görünüyor
 - [x] Entra app registration testi: ✅ açık
-- [ ] IAM kullanıcısı `cloud-shop-admin` + MFA
-- [ ] `aws sts get-caller-identity --profile cloud-shop` çalışıyor
+- [x] IAM kullanıcısı `cloud-shop-admin` oluşturuldu
+- [ ] `cloud-shop-admin` için MFA
+- [x] `aws sts get-caller-identity --profile cloud-shop` çalışıyor (`user/cloud-shop-admin`)

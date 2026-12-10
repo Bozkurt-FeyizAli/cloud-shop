@@ -33,4 +33,5 @@ Tek kişilik proje. Her adım bitince işaretle; sonuçları ve tarihleri en alt
   (kişisel bilgiler kapatıldı; orijinaller `docs/img/raw/`, git dışı). Araçlar kuruldu.
   Azure aboneliği kişisel Microsoft hesabının **Default Directory**'sinde (üniversite tenant'ı değil).
 - 2026-12-10: `az login` tamam. Entra app registration testi ✅ (oluşturuldu, silindi).
-  Adım 1'de kalan: AWS CLI girişi (IAM Identity Center / SSO).
+- 2026-12-10: AWS CLI girişi `aws login` ile, profil `cloud-shop` → `user/cloud-shop-admin`,
+  bölge eu-central-1; diskte kalıcı anahtar yok. Adım 1'de kalan: root ve IAM kullanıcısı MFA teyidi.
