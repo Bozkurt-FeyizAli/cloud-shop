@@ -48,3 +48,38 @@ iç notlar (`docs/`) Türkçe.
 Identity Center için AWS Organizations gerekiyor (free plan hesapta kısıtlı olabilir). AWS CLI'ın
 yeni `aws login` komutu konsol girişinden kısa ömürlü kimlik alıyor; kalıcı access key yok.
 Root sadece faturalama/MFA için. CI ayrı: GitHub OIDC → IAM role.
+
+**D10 — Azure bölgesi: Poland Central (10 Ara).**
+Azure for Students politikası sadece norwayeast, francecentral, switzerlandnorth, polandcentral,
+spaincentral'a izin veriyor. MySQL Flexible B1ms bunlardan yalnızca polandcentral ve spaincentral'da
+açılabiliyor (`az mysql flexible-server list-skus`). Tüm Azure kaynakları polandcentral'da.
+State depolaması francecentral'da kaldı (bağımsız). AWS: eu-central-1 (Frankfurt).
+
+**D11 — Terraform state: tek Azure Storage, iki anahtar (10 Ara).**
+`stcloudshoptf03737/tfstate` içinde `azure.tfstate` ve `aws.tfstate`. Bootstrap script'iyle elle
+(tek elle yapılan kaynak; README'de gerekçeli). Paylaşılan anahtar kapalı, erişim Entra + RBAC,
+blob versiyonlama + 14 gün soft delete. Kilit: Azure blob lease.
+
+**D12 — Static Web Apps bu abonelikte açılamıyor (10 Ara) → arayüz barındırma kararı bekliyor.**
+SWA sadece westeurope/eastus2/westus2/centralus/eastasia'da kurulabiliyor; hepsi politikayla yasak.
+Seçenekler: (A) Azure Storage static website (polandcentral), (B) AWS S3 (private) + CloudFront.
+✅ Karar (10 Ara): **A**. Daha az parça; bulutlar arası iletişim şartı S3 + Lambda ile zaten var.
+Site `https://<hesap>.z*.web.core.windows.net`; Angular yolları için 404 belgesi = index.html.
+
+**D13 — MySQL erişimi: "Allow Azure services" + TLS zorunlu (10 Ara).**
+Consumption Container Apps'in sabit çıkış IP'si yok; özel ağ (VNet + private endpoint) için ayrı
+"workload profile" ortamı ve ek ücret gerekir. Ödünleşim: Azure içinden gelen bağlantılara açık,
+ama şifre + TLS zorunlu. README'de "geliştirme fikri" olarak VNet entegrasyonu yazılacak.
+
+**D14 — DB şifresi Terraform state'ine yazılmıyor (10 Ara).**
+`ephemeral "random_password"` (apply sırasında üretilir, state/plan'a girmez) → MySQL'e
+`administrator_password_wo`, Key Vault'a `value_wo` (write-only) ile gönderilir. Container App
+şifreyi Key Vault referansı ile managed identity üzerinden okur. Döndürme: `db_password_version`'ı artır.
+
+**D15 — Container Apps ortamı azapi ile, `environmentMode = WorkloadProfiles` (10 Ara).**
+Bu bölgede yeni ortamlar varsayılan olarak **Express** modunda açılıyor; Express, Key Vault
+referanslı secret'ları reddediyor (`ExpressKeyVaultSecretsNotSupported`). `Standard` modu bölgede yok;
+`WorkloadProfiles` + ücretsiz "Consumption" profili çalışıyor (yine sıfıra iner). azurerm bu alanı
+bilmediği için sadece ortam `azapi_resource` (API 2026-07-01) ile; uygulama azurerm ile.
+Loglar Azure Monitor diagnostic setting ile Log Analytics'e (çalışma alanı anahtarı state'e girmez).
+Not: abonelik bölge başına **en fazla 1** ortam açabiliyor; silinen ortam bir süre bu kotayı tutuyor.

@@ -35,6 +35,9 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        // Spring renders errors (e.g. 400 for a bad id) on /error; without this
+                        // rule every such error would turn into a misleading 401.
+                        .requestMatchers("/error").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/health", "/api/categories/**", "/api/products/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("Admin")
                         .requestMatchers("/api/**").authenticated()
