@@ -4,14 +4,14 @@ Tek kişilik proje. Her adım bitince işaretle; sonuçları ve tarihleri en alt
 
 ## Adımlar
 - [x] **0. Repo ve sadeleştirme** — yeni repo, backend yeniden yazıldı (Entra'ya hazır), frontend budandı
-- [ ] **1. Hesaplar ve güvenlik ağı** — rehber: `docs/adim1_hesaplar.md`. Azure ve AWS'de 5 $ bütçe
+- [x] **1. Hesaplar ve güvenlik ağı** — rehber: `docs/adim1_hesaplar.md`. Azure ve AWS'de 5 $ bütçe
       alarmı (📸 1–2); araçlar (Terraform, AWS CLI, Azure CLI `~/.local` altına kuruldu, JDK 17 apt ile);
       Entra'da app registration açılabiliyor mu kontrol et. Docker gerekmiyor (imajı CI oluşturur).
 - [x] **2. Terraform temeli** — state için Storage hesabı (elle, README'de gerekçeli); `infra/azure`,
       `infra/aws` iskeleti, provider'lar, remote backend
 - [ ] **3. Azure çekirdeği** — resource group, Log Analytics, Container Apps env + app, MySQL, Key Vault,
       managed identity, Static Web App; backend imajı GHCR'de
-- [ ] **4. Entra ID** — app registration (SPA redirect + expose API + app role Admin), Terraform `azuread`
+- [x] **4. Entra ID** — app registration (SPA redirect + expose API + app role Admin), Terraform `azuread`
       provider ile; kendine Admin rolü ata; uçtan uca giriş testi
 - [ ] **5. AWS** — private S3 bucket, Lambda (thumbnail), S3 event, IAM; API'de presigned URL ucu;
       Azure → AWS kimlik doğrulaması (bkz. decisions.md D6)
@@ -43,3 +43,8 @@ Tek kişilik proje. Her adım bitince işaretle; sonuçları ve tarihleri en alt
   API kimliği, Container Apps ortamı (azapi, WorkloadProfiles) + API (yer tutucu imaj, HTTP 200),
   arayüz depolaması (static website). Doğrulama: secret sadece KV referansı; şifre state'te yok;
   plan farkı yok. Kalan: gerçek imaj ve arayüz dosyaları (CI / GHCR gerekiyor), Entra (adım 4).
+- 2026-12-10: Adım 4 bitti. `infra/azure/entra.tf`: tek app registration (SPA + API, v2 token,
+  scope `access_as_user`, app role `Admin`, tenant geneli izin verildi), Admin rolü kullanıcıya
+  (object id `TF_VAR_admin_object_ids` ile, repoda değil). Yerel uçtan uca test ✅: Microsoft girişi,
+  admin linkleri, kategori + ürün ekleme, sepet → sipariş, stok 5→3.
+  Video için yapılacak: ikinci (admin olmayan) test kullanıcısı — portalda elle, README'ye yazılacak.

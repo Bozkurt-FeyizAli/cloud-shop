@@ -25,3 +25,16 @@ output "key_vault" {
 output "mysql_server" {
   value = azurerm_mysql_flexible_server.main.fqdn
 }
+
+# Values the front end needs at build time (all public identifiers, not secrets).
+output "entra_tenant_id" {
+  value = data.azuread_client_config.current.tenant_id
+}
+
+output "entra_client_id" {
+  value = azuread_application.shop.client_id
+}
+
+output "entra_api_scope" {
+  value = "api://${azuread_application.shop.client_id}/access_as_user"
+}

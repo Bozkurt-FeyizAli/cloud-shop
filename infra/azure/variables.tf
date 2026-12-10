@@ -24,3 +24,9 @@ variable "db_password_version" {
   type        = number
   default     = 1
 }
+
+variable "admin_object_ids" {
+  description = "Entra object ids of users who get the Admin app role (set via TF_VAR_admin_object_ids)."
+  type        = list(string)
+  default     = []
+}

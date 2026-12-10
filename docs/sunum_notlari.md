@@ -50,7 +50,7 @@ Sırayla göster (önceden prova et, ürün/kategori hazır olsun):
 |---|---|---|---|
 | 1 | Azure bütçe alarmı (5 $) ekranı | Kurulumdan **önce** | ✅ `img/azure-budget1.png`, `azure-budget2.png` (80/100 gerçekleşen + 100 tahmin) |
 | 2 | AWS budget (5 $) ekranı | Kurulumdan **önce** | ✅ `img/aws-budget.png` |
-| 3 | Entra app registration: expose an API (scope), app role `Admin`, kullanıcıya atama | Giriş adımı | ☐ |
+| 3 | Entra app registration: expose an API (scope), app role `Admin`, kullanıcıya atama | Giriş adımı | ☐ (hazır — portal: Entra ID → App registrations → Cloud Shop; Enterprise apps → Cloud Shop → Users and groups) |
 | 4 | Terraform remote state container'ı (Azure Storage) | Terraform adımı | ☐ (hazır: `stcloudshoptf03737/tfstate`, içinde azure.tfstate + aws.tfstate) |
 | 5 | `terraform plan` çıktısı PR yorumunda | CI adımı | ☐ |
 | 6 | Başarılı deploy run'ı (Actions) | CI adımı | ☐ |
@@ -158,6 +158,14 @@ atıp güvenlik açıklarını kapatmaktı; sonra bulut parçalarını ekledim."
   container için yetersiz/her zaman açık.
 - *Soğuk başlangıç?* İlk istek 20–40 sn sürebilir (Java + sıfırdan kalkış). Demo öncesi bir kez
   çağırıp ısıtırım.
+
+## 7b. Entra akışı (videoda anlatmak için, 30 sn)
+1. Kullanıcı "Giriş yap" → MSAL Microsoft'a yönlendirir (authorization code + PKCE).
+2. Dönüşte tarayıcı bir **access token** alır: audience = bizim client id, `roles` içinde `Admin`.
+3. Her API isteğinde `Authorization: Bearer <token>`.
+4. Spring Security token'ı Entra'nın public key'leriyle doğrular (imza, issuer, audience, süre);
+   `roles` → `ROLE_Admin`. Kullanıcı tablosuna `oid` ile kaydedilir — şifre bizde hiç yok.
+5. Gösterim: tarayıcı DevTools → Network → bir istekteki Bearer token'ı jwt.ms'de aç (roles, aud, iss).
 
 ## 8. Yolda karşılaşılan sorunlar (videoda 1 dk'lık "öğrendiklerim" için iyi malzeme)
 - Öğrenci aboneliği sadece 5 bölgeye izin veriyor → Static Web Apps yok, MySQL sadece Polonya/İspanya.

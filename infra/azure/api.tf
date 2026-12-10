@@ -99,6 +99,14 @@ resource "azurerm_container_app" "api" {
         secret_name = "db-password"
       }
       env {
+        name  = "ENTRA_TENANT_ID"
+        value = data.azuread_client_config.current.tenant_id
+      }
+      env {
+        name  = "ENTRA_API_CLIENT_ID"
+        value = azuread_application.shop.client_id
+      }
+      env {
         name  = "CORS_ALLOWED_ORIGINS"
         value = trimsuffix(azurerm_storage_account.web.primary_web_endpoint, "/")
       }
