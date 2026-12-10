@@ -1,0 +1,28 @@
+# Build outputs
+backend/target/
+frontend/dist/
+frontend/node_modules/
+frontend/.angular/
+*.zip
+
+# Terraform: local state, plans and provider caches never go to git
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+# variable files may hold real values; commit only *.tfvars.example
+*.tfvars
+!*.tfvars.example
+
+# Secrets / local env
+.env
+.env.*
+*.pem
+*.key
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

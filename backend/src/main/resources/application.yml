@@ -1,0 +1,27 @@
+# All environment-specific values come from environment variables.
+# In Azure they are set on the Container App; DB_PASSWORD is a Key Vault reference.
+# Defaults below are for local runs only (in-memory H2, no real secrets).
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: cloudshop-api
+  datasource:
+    url: ${DB_URL:jdbc:h2:mem:shop;MODE=MySQL;DB_CLOSE_DELAY=-1}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          # Entra ID v2 tokens (API app registration must use requestedAccessTokenVersion = 2)
+          issuer-uri: https://login.microsoftonline.com/${ENTRA_TENANT_ID:not-configured}/v2.0
+          audiences: ${ENTRA_API_CLIENT_ID:not-configured}
+
+app:
+  cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}

@@ -1,0 +1,41 @@
+# Kararlar
+
+Her karar: ne, neden, alternatif. Yeni karar alındıkça ekle.
+
+**D1 — Eski e-ticaret projesini temel al, ama yeni repo aç (10 Ara).**
+Eski repoda (`E-Commerce-Website`, public) Stripe test anahtarı ve DB şifresi git geçmişinde;
+ödev "geçmişte sır yok" istiyor. Kod kopyalandı, geçmiş alınmadı.
+Ayrıca eski Stripe test anahtarı Stripe panelinden yenilenmeli (roll).
+
+**D2 — Backend'i küçük ve temiz yeniden yaz (10 Ara).**
+Eski backend ~5.000 satır, 20+ tablo; ciddi yetki hataları vardı (siparişlerim sabit kullanıcı 1,
+sepet uçları URL'deki userId'ye güveniyor). Giriş sistemi zaten Entra ile değişecekti.
+Aynı veri modeli korundu (kategori, ürün, sepet, sipariş), MySQL korundu.
+
+**D3 — Kimlik: tek Entra app registration, v2 token, app role `Admin` (10 Ara).**
+Aynı kayıt hem SPA (redirect URI) hem API (expose an API, scope `access_as_user`) olur;
+token'ın audience'ı bu kaydın client id'si. `requestedAccessTokenVersion = 2` olmalı ki issuer
+`https://login.microsoftonline.com/<tenant>/v2.0` olsun. Kullanıcı tablosu `oid` claim'i ile eşlenir.
+Alternatif (iki ayrı kayıt: SPA + API) daha "doğru" ama ödev için gereksiz karmaşık.
+Risk: üniversite tenant'ında app registration kapalı olabilir → o zaman Entra External ID tenant.
+
+**D4 — Backend: Azure Container Apps (consumption), imaj GHCR'de (10 Ara).**
+Sıfıra iner, ücretsiz kota var. Azure Container Registry Basic ~5 $/ay olduğu için imaj GitHub
+Container Registry'de (public paket) tutulur. Bedeli: soğuk başlangıç 20–40 sn (Java).
+
+**D5 — Veritabanı: Azure Database for MySQL Flexible Server B1ms (10 Ara).**
+Eski proje MySQL; JPA kodu değişmeden çalışır. Azure SQL ücretsiz teklif SQL Server lehçesi
+ister. Ücretsiz değilse sadece demo günlerinde açık tutulacak.
+
+**D6 — Azure → AWS kimlik: açık (AWS adımında karar).**
+Seçenek A: API'nin managed identity token'ı ile AWS IAM role (`AssumeRoleWithWebIdentity`,
+Entra OIDC) — hiç anahtar yok, en şık. Seçenek B: kısıtlı IAM kullanıcısı anahtarı Key Vault'ta.
+A denenecek, çalışmazsa B.
+
+**D7 — Sadeleştirme kapsamı (10 Ara).**
+Çıkanlar: ödeme (Stripe), Google giriş, kendi şifre sistemi, satıcı paneli, şikayet, kargo takibi,
+yorumlar, PDF/sözleşme, admin istatistik, Cloudinary, SSR. Kalanlar: kategori, ürün, sepet,
+sipariş, admin ürün/kategori/sipariş listesi.
+
+**D8 — Dil (10 Ara).** Arayüz Türkçe. README İngilizce (ödev metni İngilizce, hoca okuyacak);
+iç notlar (`docs/`) Türkçe.

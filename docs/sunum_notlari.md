@@ -1,0 +1,152 @@
+# Sunum ve video notları
+
+Bu dosya video (en fazla 10 dk) ve README için **toplanması gereken her şeyi** tutar.
+İş ilerledikçe doldur: her adımda "📸 Kanıt" maddelerini o an çek, sonradan tekrar kurmak zor.
+
+Ekran görüntüleri: `docs/img/` (repoya girer; içinde **şifre, anahtar, connection string,
+kişisel e-posta görünmediğinden emin ol**).
+
+---
+
+## 1. Videonun akışı (ödevin önerdiği süreler)
+
+### 0:00–1:00 — Fikir ve mimari (1 dk)
+- Ne: "Cloud Shop" — küçük bir e-ticaret sitesi. Kategoriler, ürünler, sepet, sipariş;
+  admin ürün/kategori ekler ve ürün resmi yükler.
+- Neden bu uygulama: 2. sınıfta yazdığım Angular + Spring Boot + MySQL projesini temel aldım,
+  bulut ödevine göre sadeleştirdim (bkz. §4 "Neyi neden çıkardım").
+- Mimari çizimi göster (README'deki diyagram). Tek cümleyle her bulutun rolü:
+  - **Azure:** arayüz, API, veritabanı, sırlar, giriş (Entra ID).
+  - **AWS:** ürün resimleri (private S3) ve resim yüklenince çalışan Lambda (küçük resim üretir).
+  - **Google:** sadece GA4 analitik.
+
+### 1:00–5:00 — Çalışan uygulama (4 dk)
+Sırayla göster (önceden prova et, ürün/kategori hazır olsun):
+1. Siteyi aç → **"Giriş yap"** → Microsoft giriş ekranı (Entra ID) → geri dönüş, sağ üstte ad.
+2. Kategori → ürün → **sepete ekle** → sepet → adres yaz → **sipariş ver** → "Siparişlerim"de gör
+   (veritabanını kullanan özellik).
+3. Admin hesabıyla: yeni ürün ekle → **resim yükle** → birkaç saniye sonra küçük resim görünür
+   (S3'e yükleme → Lambda tetiklendi). AWS konsolunda Lambda'nın CloudWatch logunu göster.
+4. **GA4 → Reports → Realtime**: `add_to_cart` olayının geldiğini göster (2. adımda tetiklendi).
+
+### 5:00–9:00 — Altyapı ve süreç (4 dk)
+1. `infra/azure` ve `infra/aws` klasörleri: hangi dosya ne kuruyor (kısa tur).
+   Remote state nerede duruyor (Azure Storage container), neden (ekip/CI aynı state'i kullanır, kilit).
+2. Bir **pull request** aç → Actions'ta testler + `terraform plan` çıktısı (PR yorumunda plan).
+3. PR'ı **merge et** → deploy işi: `terraform apply`, backend imajı, frontend yükleme.
+4. **OIDC**: GitHub Secrets'ta kalıcı Azure/AWS anahtarı olmadığını göster; federated credential
+   (Azure) ve IAM OIDC provider + role (AWS) ekranları.
+5. **Key Vault**: DB şifresi burada; Container App ayarında değer değil "Key Vault referansı" var.
+
+### 9:00–10:00 — Maliyet ve geliştirmeler (1 dk)
+- Gerçek maliyet ekran görüntüsü (Azure Cost Management + AWS Billing), bütçe alarmları.
+- Neyi geliştirirdim: §5'teki listeden 2–3 madde.
+
+---
+
+## 2. 📸 Toplanacak kanıtlar (yaptıkça işaretle)
+
+| # | Ne | Ne zaman | Durum |
+|---|---|---|---|
+| 1 | Azure bütçe alarmı (5 $) ekranı | Kurulumdan **önce** | ☐ |
+| 2 | AWS budget (5 $) ekranı | Kurulumdan **önce** | ☐ |
+| 3 | Entra app registration: expose an API (scope), app role `Admin`, kullanıcıya atama | Giriş adımı | ☐ |
+| 4 | Terraform remote state container'ı (Azure Storage) | Terraform adımı | ☐ |
+| 5 | `terraform plan` çıktısı PR yorumunda | CI adımı | ☐ |
+| 6 | Başarılı deploy run'ı (Actions) | CI adımı | ☐ |
+| 7 | Azure federated credential + AWS OIDC role ekranı | CI adımı | ☐ |
+| 8 | Key Vault secrets listesi (değerler gizli) + Container App'te secret referansı | Sır adımı | ☐ |
+| 9 | S3 bucket "Block all public access: On" | AWS adımı | ☐ |
+| 10 | Lambda'nın S3 tetikleyicisi + CloudWatch log satırı | AWS adımı | ☐ |
+| 11 | GA4 Realtime'da `add_to_cart` | GA4 adımı | ☐ |
+| 12 | Azure Cost Management ve AWS Billing gerçek maliyet | Video öncesi | ☐ |
+| 13 | `terraform destroy` sonrası boş resource group | Video sonrası | ☐ |
+
+---
+
+## 3. "Hangi parça hangi bulutta, neden?" (README ve konuşma için)
+
+| Parça | Bulut / servis | Neden |
+|---|---|---|
+| Arayüz (Angular) | Azure Static Web Apps (Free) | Statik dosya + global CDN, ücretsiz plan yeter |
+| API (Spring Boot) | Azure Container Apps (Consumption) | Docker imajı çalıştırır, kimse kullanmazken **sıfıra iner**, aylık ücretsiz kota var |
+| Veritabanı | Azure Database for MySQL Flexible Server (B1ms) | Eski proje MySQL; kod değişmeden taşındı. Öğrenci hesabında 12 ay ücretsiz (doğrulanacak) |
+| Sırlar | Azure Key Vault | DB şifresi vb. burada; uygulama managed identity ile okur |
+| Giriş | Microsoft Entra ID | Ödev şartı; backend token'ı doğrular, admin yetkisi Entra **app role** ile |
+| Ürün resimleri | AWS S3 (private) | İkinci bulut; tarayıcı resmi backend'in ürettiği **süreli link** ile doğrudan yükler |
+| Olayla tetiklenen fonksiyon | AWS Lambda (S3 event) | Resim gelince küçük resim üretir; HTTP değil **dosya yükleme olayı** ile çalışır |
+| Analitik | Google Analytics 4 | Ödev şartı; özel olay `add_to_cart`, `purchase_complete` |
+| Backend imajı | GitHub Container Registry | Ücretsiz; Azure Container Registry ayda ~5 $ tutardı |
+| Altyapı kodu | Terraform (iki ayrı stack) | Her bulut kendi klasöründe, state Azure Storage'da |
+| CI/CD | GitHub Actions + OIDC | Kalıcı anahtar yok; GitHub her çalışmada kısa ömürlü token alır |
+
+**İki bulut nasıl konuşuyor?** Azure'daki API, AWS S3 için *presigned URL* (süreli, tek işe
+yarayan yükleme linki) üretir. Tarayıcı resmi o linke yükler → S3 olayı Lambda'yı tetikler →
+Lambda küçük resmi üretir ve API'ye bildirir (ya da API okurken S3'te bakar — AWS adımında
+kesinleşecek, bkz. decisions.md).
+
+---
+
+## 4. Neyi neden çıkardım (sadeleştirme)
+
+Eski proje: ~13.000 satır frontend, ~5.000 satır backend, 20+ tablo.
+Ödev "uygulamanın büyüklüğü değil bulut mimarisi notlanır" dediği için:
+
+- **Çıkanlar:** Stripe ödeme, Google ile giriş, kendi şifreli giriş sistemi (JWT + refresh token),
+  satıcı paneli, şikayetler, kargo takibi, yorumlar, sözleşme/PDF, admin istatistik paneli,
+  Cloudinary, sunucu tarafı render (SSR).
+- **Kalanlar:** kategori, ürün, sepet, sipariş, admin ürün/kategori yönetimi.
+- **Backend yeniden yazıldı** (aynı veri modeli, ~900 satır): eski kodda güvenlik hataları vardı —
+  ör. "siparişlerim" herkes için 1 numaralı kullanıcının siparişini dönüyordu, sepet uçları
+  URL'deki kullanıcı numarasına güveniyordu. Yeni kodda kullanıcı her zaman token'dan gelir.
+- **Frontend küçültüldü:** 267 dosya / ~13.000 satır → 28 dosya / ~1.200 satır. Angular 19
+  standalone; Angular Material ve Tailwind (zaten tam çalışmıyordu) yerine tek CSS dosyası.
+  Giriş MSAL (Microsoft'un tarayıcı giriş kütüphanesi) ile.
+- **Sayılarla:** tablo sayısı 20+ → 6 (users, categories, products, cart_items, orders, order_items).
+- **Eski repo kullanılmadı, yeni repo açıldı:** eski repoda Stripe test anahtarı ve DB şifresi
+  git geçmişindeydi; ödev "geçmişte bile sır olmayacak" diyor.
+
+Kısa konuşma cümlesi: *"Var olan bir uygulamayı buluta taşırken ilk iş, gerekmeyen kısımları
+atıp güvenlik açıklarını kapatmaktı; sonra bulut parçalarını ekledim."*
+
+---
+
+## 5. Geliştirme fikirleri (videonun son dakikası)
+- Özel alan adı + Front Door/WAF (maliyet nedeniyle yapılmadı).
+- Staging ortamı (ayrı Terraform workspace) ve PR başına önizleme ortamı.
+- Resimler için CloudFront CDN; Lambda ile birden çok boyut.
+- Container Apps'te minimum 1 replika (soğuk başlangıç gider ama ücret başlar).
+- Application Insights ile izleme/alarmlar.
+- Ödeme (Stripe) geri eklenebilir; anahtarı Key Vault'tan okunur.
+
+---
+
+## 6. Maliyet tahmini (README'ye girecek; gerçek rakamla güncelle)
+
+| Kalem | Tahmin / ay | Not |
+|---|---|---|
+| Static Web Apps Free | 0 $ | |
+| Container Apps (consumption) | 0 $ | Ücretsiz kota: 180k vCPU-sn, 360k GiB-sn, 2M istek |
+| MySQL Flexible B1ms | 0 $ (12 ay) | Ücretsiz teklif yoksa ~12–15 $/ay → **yalnızca demo günleri açık tut** |
+| Key Vault | ~0,01 $ | İşlem başı ücret |
+| Storage (tfstate) + Log Analytics | ~0,1 $ | 5 GB/ay log ücretsiz |
+| AWS S3 + Lambda | 0 $ | Ücretsiz katman / kredi |
+| **Toplam** | **~0–1 $** | Sınır 30 $; bütçe alarmı 5 $ |
+
+> Doğrulanacak: Azure for Students'ta MySQL B1ms ücretsiz mi; yeni AWS hesabında S3 ücretsiz
+> katmanı nasıl (2025 sonrası AWS "free plan" kredi sistemi).
+
+---
+
+## 7. Sık sorulabilecek sorular (hazırlık)
+- *Token'ı backend nasıl doğruluyor?* Entra'nın public key'leri (JWKS) ile imza; ayrıca issuer,
+  audience (bizim API'nin client id'si) ve süre kontrolü. Spring Security resource server.
+- *Admin kim?* Entra app role `Admin` atanan kullanıcı; token'da `roles` claim'i gelir.
+- *DB şifresi nerede?* Terraform rastgele üretir → Key Vault'a yazar → Container App managed
+  identity ile Key Vault referansı olarak okur. Kodda ve repoda yok.
+- *Terraform state'te şifre olmuyor mu?* Oluyor; bu yüzden state private bir Storage container'da,
+  erişim sadece bana ve CI kimliğine açık.
+- *Neden Container Apps, App Service değil?* Sıfıra inebiliyor; App Service ücretsiz planda Java
+  container için yetersiz/her zaman açık.
+- *Soğuk başlangıç?* İlk istek 20–40 sn sürebilir (Java + sıfırdan kalkış). Demo öncesi bir kez
+  çağırıp ısıtırım.
