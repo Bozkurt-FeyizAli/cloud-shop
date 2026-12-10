@@ -103,10 +103,10 @@ aws configure sso
 kalıcı anahtar olmayacak.)
 
 ## Bitti sayılması için
-- [ ] 📸 azure-budget.png
-- [ ] 📸 aws-budget.png
+- [x] 📸 azure-budget1/2.png
+- [x] 📸 aws-budget.png
 - [ ] AWS root MFA
-- [ ] JDK 17 kurulu
-- [ ] `az login` çalıştı, abonelik görünüyor
-- [ ] Entra app registration testi sonucu
+- [x] JDK 17 kurulu
+- [x] `az login` çalıştı, abonelik görünüyor
+- [x] Entra app registration testi: ✅ açık
 - [ ] `aws sts get-caller-identity` çalışıyor (SSO ile)

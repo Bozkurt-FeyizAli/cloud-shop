@@ -32,3 +32,5 @@ Tek kişilik proje. Her adım bitince işaretle; sonuçları ve tarihleri en alt
 - 2026-12-10: Bütçe alarmları kuruldu (Azure 5 $, AWS 5 $), ekran görüntüleri `docs/img/`
   (kişisel bilgiler kapatıldı; orijinaller `docs/img/raw/`, git dışı). Araçlar kuruldu.
   Azure aboneliği kişisel Microsoft hesabının **Default Directory**'sinde (üniversite tenant'ı değil).
+- 2026-12-10: `az login` tamam. Entra app registration testi ✅ (oluşturuldu, silindi).
+  Adım 1'de kalan: AWS CLI girişi (IAM Identity Center / SSO).
