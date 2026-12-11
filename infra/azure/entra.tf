@@ -50,6 +50,11 @@ resource "azuread_application" "shop" {
       name = "preferred_username"
     }
   }
+
+  lifecycle {
+    # identifier_uris is managed by azuread_application_identifier_uri below
+    ignore_changes = [identifier_uris]
+  }
 }
 
 # api://<client-id> as the API's identifier (needs the client id, so it is a separate resource).

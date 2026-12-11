@@ -8,8 +8,11 @@ export interface Product {
 }
 
 export interface ProductInput {
-  name: string; description?: string; price: number; stock: number; categoryId: number; imageUrl?: string;
+  name: string; description?: string; price: number; stock: number; categoryId: number;
 }
+
+/** Presigned S3 upload: PUT the file to uploadUrl with these headers, then attach `key`. */
+export interface UploadUrl { uploadUrl: string; key: string; headers: Record<string, string>; }
 
 export interface Me { id: number; email: string; displayName: string; admin: boolean; }
 

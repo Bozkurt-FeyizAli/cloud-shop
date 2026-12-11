@@ -1,9 +1,9 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, map, switchMap, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { AnalyticsService } from './analytics.service';
-import { Cart, Category, Order, Product, ProductInput } from './models';
+import { Cart, Category, Order, Product, ProductInput, UploadUrl } from './models';
 
 const api = environment.apiUrl;
 
@@ -21,6 +21,7 @@ export class CategoryService {
 @Injectable({ providedIn: 'root' })
 export class ProductService {
   private http = inject(HttpClient);
+  private analytics = inject(AnalyticsService);
   list(filter: { categoryId?: number | null; q?: string | null } = {}) {
     const params: Record<string, string> = {};
     if (filter.categoryId) params['categoryId'] = String(filter.categoryId);
@@ -32,6 +33,19 @@ export class ProductService {
   create(body: ProductInput) { return this.http.post<Product>(`${api}/products`, body); }
   update(id: number, body: ProductInput) { return this.http.put<Product>(`${api}/products/${id}`, body); }
   delete(id: number) { return this.http.delete<void>(`${api}/products/${id}`); }
+
+  /**
+   * Image upload in three steps (the file never passes through our API):
+   * 1. API (Azure) returns a presigned S3 PUT URL,  2. browser uploads the file straight to S3 (AWS),
+   * 3. API stores the object key on the product. S3 then triggers the thumbnail Lambda.
+   */
+  uploadImage(id: number, file: File): Observable<Product> {
+    return this.http.post<UploadUrl>(`${api}/products/${id}/image-upload-url`, { contentType: file.type }).pipe(
+      switchMap(u => this.http.put(u.uploadUrl, file, { headers: u.headers }).pipe(map(() => u.key))),
+      switchMap(key => this.http.put<Product>(`${api}/products/${id}/image`, { key })),
+      tap(() => this.analytics.track('upload_product_image', { product_id: id, content_type: file.type, file_size: file.size })),
+    );
+  }
 }
 
 /** Cart of the signed-in user (server side). The latest cart is kept in a signal for the header badge. */

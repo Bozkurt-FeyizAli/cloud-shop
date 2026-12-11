@@ -1,8 +1,11 @@
 package com.cloudshop.service;
 
 import com.cloudshop.domain.*;
+import com.cloudshop.images.ImageKeys;
+import com.cloudshop.images.ImageStorage;
 import com.cloudshop.web.Dtos.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +18,7 @@ import java.util.List;
 public class CatalogService {
     private final CategoryRepository categories;
     private final ProductRepository products;
+    private final ImageStorage images;
 
     @Transactional(readOnly = true)
     public List<CategoryDto> listCategories() {
@@ -50,28 +54,52 @@ public class CatalogService {
     @Transactional(readOnly = true)
     public List<ProductDto> searchProducts(Long categoryId, String q) {
         String query = (q == null || q.isBlank()) ? null : q.trim();
-        return products.search(categoryId, query).stream().map(ProductDto::of).toList();
+        return products.search(categoryId, query).stream().map(p -> ProductDto.of(p, images)).toList();
     }
 
     @Transactional(readOnly = true)
     public ProductDto getProduct(Long id) {
-        return ProductDto.of(activeProduct(id));
+        return ProductDto.of(activeProduct(id), images);
     }
 
     public ProductDto createProduct(ProductInput in) {
         Product p = new Product();
         apply(p, in);
-        return ProductDto.of(products.save(p));
+        return ProductDto.of(products.save(p), images);
     }
 
     public ProductDto updateProduct(Long id, ProductInput in) {
         Product p = activeProduct(id);
         apply(p, in);
-        return ProductDto.of(p);
+        return ProductDto.of(p, images);
     }
 
     public void deleteProduct(Long id) {
         activeProduct(id).setActive(false);
+    }
+
+    /** Step 1 of an image upload: a presigned PUT URL for a new key under this product. */
+    public UploadUrlDto createImageUpload(Long productId, UploadRequest in) {
+        Product p = activeProduct(productId);
+        if (!images.enabled()) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Resim yükleme şu an kapalı");
+        }
+        if (!ImageKeys.EXTENSIONS.containsKey(in.contentType())) {
+            throw ApiException.badRequest("Sadece JPEG, PNG veya WebP yüklenebilir");
+        }
+        String key = ImageKeys.newUploadKey(p.getId(), in.contentType());
+        var upload = images.presignUpload(key, in.contentType());
+        return new UploadUrlDto(upload.url(), key, upload.headers());
+    }
+
+    /** Step 2: after the browser uploaded the file, attach it to the product. */
+    public ProductDto setImage(Long productId, SetImage in) {
+        Product p = activeProduct(productId);
+        if (!ImageKeys.isUploadKeyOf(p.getId(), in.key())) {
+            throw ApiException.badRequest("Geçersiz resim anahtarı");
+        }
+        p.setImageKey(in.key());
+        return ProductDto.of(p, images);
     }
 
     Product activeProduct(Long id) {
@@ -87,7 +115,6 @@ public class CatalogService {
         p.setDescription(in.description());
         p.setPrice(in.price());
         p.setStock(in.stock());
-        p.setImageUrl(in.imageUrl());
         p.setCategory(activeCategory(in.categoryId()));
     }
 }

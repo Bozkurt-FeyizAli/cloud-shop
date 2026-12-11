@@ -29,3 +29,9 @@ crash.log
 
 # Unredacted screenshots stay local
 docs/img/raw/
+
+# Lambda build output
+functions/*/build/
+functions/*/*.zip
+__pycache__/
+.pytest_cache/

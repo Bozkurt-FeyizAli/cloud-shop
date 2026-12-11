@@ -1,6 +1,7 @@
 package com.cloudshop.service;
 
 import com.cloudshop.domain.*;
+import com.cloudshop.images.ImageStorage;
 import com.cloudshop.web.Dtos.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,6 +18,7 @@ public class CartService {
     private final CartItemRepository cartItems;
     private final CatalogService catalog;
     private final CurrentUser currentUser;
+    private final ImageStorage images;
 
     public CartDto get() {
         return toDto(cartItems.findByUserOrderByIdAsc(currentUser.get()));
@@ -57,8 +59,8 @@ public class CartService {
         return toDto(cartItems.findByUserOrderByIdAsc(user));
     }
 
-    static CartDto toDto(List<CartItem> items) {
-        List<CartItemDto> dtos = items.stream().map(CartItemDto::of).toList();
+    private CartDto toDto(List<CartItem> items) {
+        List<CartItemDto> dtos = items.stream().map(i -> CartItemDto.of(i, images)).toList();
         BigDecimal total = dtos.stream().map(CartItemDto::lineTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
         return new CartDto(dtos, total);
     }

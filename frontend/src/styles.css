@@ -86,3 +86,8 @@ ul.plain { padding-left: 1.2rem; }
 .spinner { width: 48px; height: 48px; border-radius: 50%; border: 5px solid var(--primary);
   border-color: var(--primary) transparent; animation: spin 1.2s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* admin: image column */
+.img-cell { display: flex; align-items: center; gap: 8px; }
+.thumb { width: 48px; height: 48px; object-fit: cover; border-radius: 6px; border: 1px solid #e5e7eb; }
+.upload { cursor: pointer; white-space: nowrap; }

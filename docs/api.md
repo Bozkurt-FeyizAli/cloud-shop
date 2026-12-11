@@ -38,9 +38,15 @@ Roller Entra **app role** olarak gelir (token'daki `roles` claim'i). Tek rol var
 | PUT | `/api/products/{id}` | `ProductInput` |
 | DELETE | `/api/products/{id}` | – (soft delete) |
 | GET | `/api/admin/orders` | – → `Order[]` (herkesin siparişleri) |
+| POST | `/api/products/{id}/image-upload-url` | `{ contentType }` → `UploadUrl` (JPEG/PNG/WebP; S3 kapalıysa 503) |
+| PUT | `/api/products/{id}/image` | `{ key }` → `Product` (key sadece bu ürün için verilmiş olabilir) |
 
-Resim yükleme (S3 presigned URL) AWS adımında eklenecek:
-`POST /api/products/{id}/image-upload-url` → `{ uploadUrl, key }`.
+### Resim yükleme akışı
+1. `POST .../image-upload-url` → API (Azure) 5 dakikalık presigned S3 PUT linki üretir.
+2. Tarayıcı dosyayı `uploadUrl`'e `PUT` eder (`headers` ile) — dosya API'den geçmez, doğrudan S3'e (AWS).
+3. `PUT .../image` `{ key }` → ürüne bağlanır. S3 olayı Lambda'yı tetikler → `thumbs/...jpg`.
+4. Ürün yanıtlarında `imageUrl`/`thumbnailUrl` 1 saatlik presigned GET linkleridir (bucket private).
+   Küçük resim henüz yoksa link 404 verir; arayüz asıl resme düşer.
 
 ## Tipler
 ```ts
@@ -49,7 +55,8 @@ Product      { id: number; name: string; description: string | null; price: numb
                stock: number; imageUrl: string | null; thumbnailUrl: string | null;
                categoryId: number; categoryName: string; createdAt: string }
 ProductInput { name: string; description?: string; price: number; stock: number;
-               categoryId: number; imageUrl?: string }
+               categoryId: number }
+UploadUrl    { uploadUrl: string; key: string; headers: Record<string, string> }
 Me           { id: number; email: string; displayName: string; admin: boolean }
 CartItem     { id: number; productId: number; productName: string; imageUrl: string | null;
                unitPrice: number; quantity: number; lineTotal: number }

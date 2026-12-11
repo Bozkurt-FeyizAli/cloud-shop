@@ -56,8 +56,9 @@ Sırayla göster (önceden prova et, ürün/kategori hazır olsun):
 | 6 | Başarılı deploy run'ı (Actions) | CI adımı | ☐ |
 | 7 | Azure federated credential + AWS OIDC role ekranı | CI adımı | ☐ |
 | 8 | Key Vault secrets listesi (değerler gizli) + Container App'te secret referansı + `terraform state show` çıktısında şifre yok | Sır adımı | ☐ |
-| 9 | S3 bucket "Block all public access: On" | AWS adımı | ☐ |
-| 10 | Lambda'nın S3 tetikleyicisi + CloudWatch log satırı | AWS adımı | ☐ |
+| 9 | S3 bucket "Block all public access: On" | AWS adımı | ☐ (hazır: `cloudshop-images-*`; ayrıca dışarıdan erişim 403) |
+| 10 | Lambda'nın S3 tetikleyicisi + CloudWatch log satırı | AWS adımı | ☐ (hazır: Lambda → Configuration → Triggers; CloudWatch'ta `thumbnail_created`) |
+| 10b | IAM → Identity providers → login.microsoftonline.com/…/v2.0 ve `cloudshop-api-from-azure` rolünün trust policy'si | AWS adımı | ☐ |
 | 11 | GA4 Realtime'da `add_to_cart` | GA4 adımı | ☐ |
 | 12 | Azure Cost Management ve AWS Billing gerçek maliyet | Video öncesi | ☐ |
 | 13 | `terraform destroy` sonrası boş resource group | Video sonrası | ☐ |
@@ -80,10 +81,14 @@ Sırayla göster (önceden prova et, ürün/kategori hazır olsun):
 | Altyapı kodu | Terraform (iki ayrı stack) | Her bulut kendi klasöründe, state Azure Storage'da |
 | CI/CD | GitHub Actions + OIDC | Kalıcı anahtar yok; GitHub her çalışmada kısa ömürlü token alır |
 
-**İki bulut nasıl konuşuyor?** Azure'daki API, AWS S3 için *presigned URL* (süreli, tek işe
-yarayan yükleme linki) üretir. Tarayıcı resmi o linke yükler → S3 olayı Lambda'yı tetikler →
-Lambda küçük resmi üretir ve API'ye bildirir (ya da API okurken S3'te bakar — AWS adımında
-kesinleşecek, bkz. decisions.md).
+**İki bulut nasıl konuşuyor?** (videoda diyagramla 30 sn)
+1. Azure'daki API, **anahtarsız** olarak AWS'ye kimlik gösterir: managed identity → Entra token →
+   AWS STS `AssumeRoleWithWebIdentity` → 1 saatlik geçici AWS kimliği. AWS bu güveni IAM'deki
+   "Identity provider" (Entra) ve rolün trust policy'si (sadece bu kimliğin `sub`'ı) ile kurar.
+2. API bu kimlikle S3 için *presigned URL* (süreli, tek dosyaya özel link) üretir.
+3. Tarayıcı resmi doğrudan S3'e yükler → S3 olayı Lambda'yı tetikler → küçük resim `thumbs/`'a.
+4. Ürün listesinde API yine presigned GET linkleri verir (bucket private).
+Konuşma cümlesi: *"İki bulut arasında tek bir kalıcı anahtar yok; güven, kimlik federasyonuyla."*
 
 ---
 
@@ -167,8 +172,15 @@ atıp güvenlik açıklarını kapatmaktı; sonra bulut parçalarını ekledim."
    `roles` → `ROLE_Admin`. Kullanıcı tablosuna `oid` ile kaydedilir — şifre bizde hiç yok.
 5. Gösterim: tarayıcı DevTools → Network → bir istekteki Bearer token'ı jwt.ms'de aç (roles, aud, iss).
 
+## 7c. Adresler (demo öncesi kontrol et; destroy/apply sonrası değişebilir)
+- Site: `terraform -chdir=infra/azure output -raw web_url`
+- API: `terraform -chdir=infra/azure output -raw api_url` (+ `/api/health`)
+- Demo öncesi API'yi ısıt: `curl <api_url>/api/health` (soğuk başlangıç ~20 sn)
+
 ## 8. Yolda karşılaşılan sorunlar (videoda 1 dk'lık "öğrendiklerim" için iyi malzeme)
 - Öğrenci aboneliği sadece 5 bölgeye izin veriyor → Static Web Apps yok, MySQL sadece Polonya/İspanya.
 - Container Apps ortamı varsayılan "Express" modda açıldı, Key Vault referanslarını reddetti →
   ortam modunu azapi ile açıkça seçtim (Terraform'da provider eksikliğini başka provider ile kapatma).
 - Bölge başına tek ortam kotası → deneme ortamlarının silinmesini beklemek gerekti.
+- İlk girişte paralel istekler aynı kullanıcıyı iki kez eklemeye çalıştı (500) → testle yeniden
+  üretildi, ayrı kısa transaction + çakışmada okuma ile düzeltildi.
