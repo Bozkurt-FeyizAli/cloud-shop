@@ -73,4 +73,5 @@ Tek kişilik proje. Her adım bitince işaretle; sonuçları ve tarihleri en alt
   PR #4: ilk çalıştırmada AWS reddetti — GitHub bu repo için `sub`'ı ID'li (değiştirilemez) biçimde
   gönderiyor (CloudTrail), D19. Merge sonrası deploy: `image` testinde 1 kez rastgele hata (yeniden
   denemede geçti), `infra` (OIDC ile apply, Lambda güncellendi) ve `app` ✅. Elle deploy artık yok.
-  Kalan: rastgele kırılan testin kök nedeni (ilk denemenin logu bekleniyor).
+  Rastgele "test" hatası aslında Maven wrapper'ın Maven'ı indirirken ağ hatası almasıymış;
+  CI artık runner'daki hazır `mvn`'i kullanıyor.
