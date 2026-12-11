@@ -190,7 +190,8 @@ except MySQL scales to zero or is billed per request. Budget alerts of USD 5 exi
 | **Total** | | **≈ 0 – 1 USD** (limit: 30) |
 
 **Actual cost** (month to date, 11 December 2026): Azure **USD 0.0006** (Key Vault 0.0004, Storage
-0.0002, MySQL 0.00), AWS **USD 0.00**. Azure cost data can lag by up to two days.
+0.0002, MySQL 0.00), AWS **USD 0.00** (free plan, budget status OK). Azure cost data can lag by up to
+two days.
 
 ![Azure cost](docs/img/cost-azure.png)
 
