@@ -33,7 +33,9 @@ jobs:
         with: { distribution: temurin, java-version: "17", cache: maven }
       - name: API tests (H2, simulated Entra tokens)
         working-directory: backend
-        run: ./mvnw -B -q test
+        # Runner-installed Maven: ./mvnw would download Maven itself on every run (that download
+        # failed once with a network error and broke a deploy).
+        run: mvn -B -q test
 
   lambda:
     runs-on: ubuntu-latest

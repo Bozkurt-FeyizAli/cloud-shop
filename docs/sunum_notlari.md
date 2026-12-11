@@ -39,8 +39,12 @@ Sırayla göster (önceden prova et, ürün/kategori hazır olsun):
 ### 5:00–9:00 — Altyapı ve süreç (4 dk)
 1. `infra/azure` ve `infra/aws` klasörleri: hangi dosya ne kuruyor (kısa tur).
    Remote state nerede duruyor (Azure Storage container), neden (ekip/CI aynı state'i kullanır, kilit).
-2. Bir **pull request** aç → Actions'ta testler + `terraform plan` çıktısı (PR yorumunda plan).
-3. PR'ı **merge et** → deploy işi: `terraform apply`, backend imajı, frontend yükleme.
+2. Bir **pull request** aç (küçük gerçek bir değişiklik: örn. Lambda `THUMB_SIZE` 320 → 400 ya da
+   log saklama süresi) → Actions'ta 5 kontrol + PR'a düşen "Terraform plan" yorumu
+   (`~ aws_lambda_function.thumbnail will be updated in-place`).
+3. PR'ı **merge et** → `deploy`: `image` → `infra` (OIDC ile apply) → `app` (API imajı + site).
+   Konuşma: "PR'da salt okunur AWS rolü, deploy'da `production` environment'ı; ikisi de anahtarsız."
+   İsteğe bağlı: `production`'a required reviewer eklenirse "Review deployments → Approve" gösterilir.
 4. **OIDC**: GitHub Secrets'ta kalıcı Azure/AWS anahtarı olmadığını göster; federated credential
    (Azure) ve IAM OIDC provider + role (AWS) ekranları.
 5. **Key Vault**: DB şifresi burada; Container App ayarında değer değil "Key Vault referansı" var.
@@ -59,9 +63,9 @@ Sırayla göster (önceden prova et, ürün/kategori hazır olsun):
 | 2 | AWS budget (5 $) ekranı | Kurulumdan **önce** | ✅ `img/aws-budget.png` |
 | 3 | Entra app registration: expose an API (scope), app role `Admin`, kullanıcıya atama | Giriş adımı | ☐ (hazır — portal: Entra ID → App registrations → Cloud Shop; Enterprise apps → Cloud Shop → Users and groups) |
 | 4 | Terraform remote state container'ı (Azure Storage) | Terraform adımı | ☐ (hazır: `stcloudshoptf03737/tfstate`, içinde azure.tfstate + aws.tfstate) |
-| 5 | `terraform plan` çıktısı PR yorumunda | CI adımı | ☐ |
-| 6 | Başarılı deploy run'ı (Actions) | CI adımı | ☐ |
-| 7 | Azure federated credential + AWS OIDC role ekranı | CI adımı | ☐ |
+| 5 | `terraform plan` çıktısı PR yorumunda | CI adımı | ☐ (hazır: PR #4 yorumu; videoda yeni küçük bir PR aç) |
+| 6 | Başarılı deploy run'ı (Actions) | CI adımı | ☐ (hazır: deploy, PR #4 merge'ü; image → infra → app) |
+| 7 | Azure federated credential + AWS OIDC role ekranı | CI adımı | ☐ (Entra → App registrations → Cloud Shop - GitHub Actions → Certificates & secrets → Federated credentials; AWS IAM → Roles → cloudshop-github-plan/deploy → Trust relationships) |
 | 8 | Key Vault secrets listesi (değerler gizli) + Container App'te secret referansı + `terraform state show` çıktısında şifre yok | Sır adımı | ☐ |
 | 9 | S3 bucket "Block all public access: On" | AWS adımı | ☐ (hazır: `cloudshop-images-*`; ayrıca dışarıdan erişim 403) |
 | 10 | Lambda'nın S3 tetikleyicisi + CloudWatch log satırı | AWS adımı | ☐ (hazır: Lambda → Configuration → Triggers; CloudWatch'ta `thumbnail_created`) |
