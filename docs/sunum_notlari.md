@@ -184,3 +184,6 @@ atıp güvenlik açıklarını kapatmaktı; sonra bulut parçalarını ekledim."
 - Bölge başına tek ortam kotası → deneme ortamlarının silinmesini beklemek gerekti.
 - İlk girişte paralel istekler aynı kullanıcıyı iki kez eklemeye çalıştı (500) → testle yeniden
   üretildi, ayrı kısa transaction + çakışmada okuma ile düzeltildi.
+- Azure → AWS federasyonu ilk denemede reddedildi ("could not be validated"). Hata mesajlarını
+  ayırt ederek (issuer bulunamadı / audience yanlış / imza doğrulanamadı) sorunu daralttım;
+  sertifika zincirlerini inceledim, sonra Entra'nın AWS'nin iyi desteklediği v1 token desenine geçtim.
