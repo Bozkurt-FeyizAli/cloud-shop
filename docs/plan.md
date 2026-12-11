@@ -13,9 +13,9 @@ Tek kişilik proje. Her adım bitince işaretle; sonuçları ve tarihleri en alt
       managed identity, Static Web App; backend imajı GHCR'de
 - [x] **4. Entra ID** — app registration (SPA redirect + expose API + app role Admin), Terraform `azuread`
       provider ile; kendine Admin rolü ata; uçtan uca giriş testi
-- [ ] **5. AWS** — private S3 bucket, Lambda (thumbnail), S3 event, IAM; API'de presigned URL ucu;
+- [x] **5. AWS** — private S3 bucket, Lambda (thumbnail), S3 event, IAM; API'de presigned URL ucu;
       Azure → AWS kimlik doğrulaması (bkz. decisions.md D6)
-- [ ] **6. GA4** — property + web stream, measurement id'yi CI'a ver, Realtime'da olayı gör
+- [x] **6. GA4** — property + web stream, measurement id'yi CI'a ver, Realtime'da olayı gör
 - [ ] **7. CI/CD** — PR: backend test, frontend build, `terraform fmt/validate/plan`; main: apply + deploy;
       OIDC (Azure federated credential, AWS IAM OIDC role)
 - [ ] **8. README** — diyagram, bulut/neden tablosu, deploy adımları, maliyet + ekran görüntüsü, elle
@@ -59,3 +59,11 @@ Tek kişilik proje. Her adım bitince işaretle; sonuçları ve tarihleri en alt
   edildi ✅ (1600×900 → 320 px JPEG, CloudWatch'ta `thumbnail_created`), bucket dışarıdan 403 ✅.
   API: presigned upload/GET, `imageKey`; arayüz: admin resim yükleme. Backend 15 test, Lambda 4 test ✅.
   Kalan: yeni API imajı (PR → GHCR) ve bulutta uçtan uca yükleme testi.
+- 2026-12-11: **Adım 5 bitti ✅** Bulutta uçtan uca: admin resim yükledi → API (Azure) AWS'ye anahtarsız
+  kimlikle presigned link üretti → tarayıcı S3'e yükledi (87 KB PNG) → S3 olayı Lambda'yı tetikledi →
+  `thumbs/...jpg` (7 KB), CloudWatch'ta `thumbnail_created`. Federasyon ilk denemede reddedildi
+  (AzureADTokenExchange / v2), ayrı Entra kaydı + v1 token ile çözüldü (D18). PR #2, #3.
+- 2026-12-11: **Adım 6 bitti ✅** GA4 property "Cloud Shop", web stream, measurement id `G-D2RQEGEE8S`
+  (gizli değil; CI'da GitHub variable olacak). Canlı sitede `page_view` ve özel olay `add_to_cart`
+  GA4 Realtime'da görüldü. Ders: `index.html` önbelleğe alınıyordu → `Cache-Control: no-cache`
+  (CI deploy adımı da bunu yapmalı). Diğer özel olaylar: `purchase_complete`, `upload_product_image`.

@@ -26,8 +26,15 @@ Sırayla göster (önceden prova et, ürün/kategori hazır olsun):
 2. Kategori → ürün → **sepete ekle** → sepet → adres yaz → **sipariş ver** → "Siparişlerim"de gör
    (veritabanını kullanan özellik).
 3. Admin hesabıyla: yeni ürün ekle → **resim yükle** → birkaç saniye sonra küçük resim görünür
-   (S3'e yükleme → Lambda tetiklendi). AWS konsolunda Lambda'nın CloudWatch logunu göster.
-4. **GA4 → Reports → Realtime**: `add_to_cart` olayının geldiğini göster (2. adımda tetiklendi).
+   (S3'e yükleme → Lambda tetiklendi). AWS konsolunda Lambda'nın CloudWatch logunu göster
+   (`thumbnail_created` satırı: kaynak ve küçük resim anahtarı, boyutlar).
+   İsteğe bağlı 20 sn: Azure'da API logunda `Entra token for AWS: iss=… aud=… ver=1.0` satırı →
+   "API AWS'ye bu token ile kimlik gösterdi, anahtar yok". DevTools → Network'te yükleme isteğinin
+   `amazonaws.com`'a gittiğini göster (dosya Azure'dan geçmiyor).
+4. **GA4 → Reports → Realtime overview** → aşağıdaki "Event count by Event name" kartı:
+   `add_to_cart` (2. adımda), `upload_product_image` (3. adımda), `purchase_complete`.
+   Demo tarayıcısında reklam engelleyici KAPALI olsun. Kod: `frontend/src/app/core/analytics.service.ts`
+   + `services.ts`'teki `track(...)` çağrıları (DevTools → Network → `collect?...en=add_to_cart`).
 
 ### 5:00–9:00 — Altyapı ve süreç (4 dk)
 1. `infra/azure` ve `infra/aws` klasörleri: hangi dosya ne kuruyor (kısa tur).
@@ -59,7 +66,7 @@ Sırayla göster (önceden prova et, ürün/kategori hazır olsun):
 | 9 | S3 bucket "Block all public access: On" | AWS adımı | ☐ (hazır: `cloudshop-images-*`; ayrıca dışarıdan erişim 403) |
 | 10 | Lambda'nın S3 tetikleyicisi + CloudWatch log satırı | AWS adımı | ☐ (hazır: Lambda → Configuration → Triggers; CloudWatch'ta `thumbnail_created`) |
 | 10b | IAM → Identity providers → login.microsoftonline.com/…/v2.0 ve `cloudshop-api-from-azure` rolünün trust policy'si | AWS adımı | ☐ |
-| 11 | GA4 Realtime'da `add_to_cart` | GA4 adımı | ☐ |
+| 11 | GA4 Realtime'da `add_to_cart` | GA4 adımı | ☐ (çalıştığı görüldü 11 Ara; ekran görüntüsü → `docs/img/ga4-realtime.png`) |
 | 12 | Azure Cost Management ve AWS Billing gerçek maliyet | Video öncesi | ☐ |
 | 13 | `terraform destroy` sonrası boş resource group | Video sonrası | ☐ |
 
@@ -187,3 +194,6 @@ atıp güvenlik açıklarını kapatmaktı; sonra bulut parçalarını ekledim."
 - Azure → AWS federasyonu ilk denemede reddedildi ("could not be validated"). Hata mesajlarını
   ayırt ederek (issuer bulunamadı / audience yanlış / imza doğrulanamadı) sorunu daralttım;
   sertifika zincirlerini inceledim, sonra Entra'nın AWS'nin iyi desteklediği v1 token desenine geçtim.
+- CI'ın ilk çalışmasında AWS rolüne giriş reddedildi. CloudTrail'deki reddedilen
+  AssumeRoleWithWebIdentity kaydında GitHub token'ının `sub` değeri göründü: GitHub bu repo için
+  kullanıcı/repo ID'li (değiştirilemez) biçimi kullanıyor. Güven kuralları buna göre düzeltildi.

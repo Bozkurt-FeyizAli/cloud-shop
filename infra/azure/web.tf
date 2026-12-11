@@ -19,9 +19,10 @@ resource "azurerm_storage_account_static_website" "web" {
   error_404_document = "index.html" # Angular routes (/products/1) are resolved in the browser
 }
 
-# Lets the deployer upload the built site with `az storage blob upload-batch --auth-mode login`.
+# Lets the deployers upload the built site with `az storage blob upload-batch --auth-mode login`.
 resource "azurerm_role_assignment" "deployer_web_upload" {
+  for_each             = local.deployers
   scope                = azurerm_storage_account.web.id
   role_definition_name = "Storage Blob Data Contributor"
-  principal_id         = data.azurerm_client_config.current.object_id
+  principal_id         = each.value
 }

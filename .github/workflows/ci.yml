@@ -1,0 +1,133 @@
+# Pull request checks: tests, builds and a Terraform plan of both clouds.
+# Cloud access: OIDC (no stored keys). Azure: "Cloud Shop - GitHub Actions" app with a federated
+# credential for this repo's pull requests. AWS: read-only role cloudshop-github-plan.
+# Identities are defined in infra/cicd. Secrets below are identifiers, kept as secrets only so
+# that GitHub masks them in the (public) logs.
+name: ci
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  ARM_USE_OIDC: "true"
+  ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+  TF_VAR_admin_object_ids: ${{ secrets.ADMIN_OBJECT_IDS }}
+  TF_IN_AUTOMATION: "true"
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17", cache: maven }
+      - name: API tests (H2, simulated Entra tokens)
+        working-directory: backend
+        run: ./mvnw -B -q test
+
+  lambda:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: Thumbnail Lambda tests
+        run: |
+          pip install -q pillow==13.0.0 boto3 pytest
+          python -m pytest -q functions/thumbnail
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Production build
+        working-directory: frontend
+        env: { NG_CLI_ANALYTICS: "false" }
+        run: |
+          npm ci
+          npx ng build --configuration production
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build API image (not pushed)
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  terraform:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write      # GitHub OIDC token for Azure and AWS
+      pull-requests: write # plan summary comment
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Mask operator object ids in logs
+        env: { IDS: "${{ secrets.ADMIN_OBJECT_IDS }}" }
+        run: python3 -c 'import os,json; [print(f"::add-mask::{i}") for i in json.loads(os.environ["IDS"])]'
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - name: Build Lambda package (needed by the AWS plan)
+        run: bash functions/thumbnail/build.sh
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+
+      - name: AWS credentials (read-only role)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
+          aws-region: eu-central-1
+
+      - name: terraform fmt
+        run: terraform fmt -check -recursive infra
+
+      - name: Plan Azure
+        run: bash .github/scripts/plan.sh azure
+
+      - name: Plan AWS
+        run: bash .github/scripts/plan.sh aws
+
+      - name: Comment plan summary on the PR
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const read = f => fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : '_plan did not run_';
+            const body = [
+              '<!-- terraform-plan -->',
+              '### Terraform plan',
+              '**Azure** (`infra/azure`)', '```', read('infra/azure/summary.txt'), '```',
+              '**AWS** (`infra/aws`)', '```', read('infra/aws/summary.txt'), '```',
+              `Full plan: job log of run [${context.runId}](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}).`,
+            ].join('\n');
+            const { data: comments } = await github.rest.issues.listComments({ ...context.repo, issue_number: context.issue.number });
+            const old = comments.find(c => c.body.includes('<!-- terraform-plan -->'));
+            if (old) await github.rest.issues.updateComment({ ...context.repo, comment_id: old.id, body });
+            else await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });

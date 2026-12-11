@@ -35,3 +35,9 @@ functions/*/build/
 functions/*/*.zip
 __pycache__/
 .pytest_cache/
+
+# Terraform plan artifacts (CI helper script)
+infra/*/plan.txt
+infra/*/summary.txt
+# local values for GitHub secrets (identifiers only, but kept out of the public repo)
+github-secrets.local.txt
