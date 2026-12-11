@@ -26,7 +26,11 @@ Sırayla göster (önceden prova et, ürün/kategori hazır olsun):
 2. Kategori → ürün → **sepete ekle** → sepet → adres yaz → **sipariş ver** → "Siparişlerim"de gör
    (veritabanını kullanan özellik).
 3. Admin hesabıyla: yeni ürün ekle → **resim yükle** → birkaç saniye sonra küçük resim görünür
-   (S3'e yükleme → Lambda tetiklendi). AWS konsolunda Lambda'nın CloudWatch logunu göster.
+   (S3'e yükleme → Lambda tetiklendi). AWS konsolunda Lambda'nın CloudWatch logunu göster
+   (`thumbnail_created` satırı: kaynak ve küçük resim anahtarı, boyutlar).
+   İsteğe bağlı 20 sn: Azure'da API logunda `Entra token for AWS: iss=… aud=… ver=1.0` satırı →
+   "API AWS'ye bu token ile kimlik gösterdi, anahtar yok". DevTools → Network'te yükleme isteğinin
+   `amazonaws.com`'a gittiğini göster (dosya Azure'dan geçmiyor).
 4. **GA4 → Reports → Realtime**: `add_to_cart` olayının geldiğini göster (2. adımda tetiklendi).
 
 ### 5:00–9:00 — Altyapı ve süreç (4 dk)
