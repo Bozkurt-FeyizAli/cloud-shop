@@ -194,3 +194,6 @@ atıp güvenlik açıklarını kapatmaktı; sonra bulut parçalarını ekledim."
 - Azure → AWS federasyonu ilk denemede reddedildi ("could not be validated"). Hata mesajlarını
   ayırt ederek (issuer bulunamadı / audience yanlış / imza doğrulanamadı) sorunu daralttım;
   sertifika zincirlerini inceledim, sonra Entra'nın AWS'nin iyi desteklediği v1 token desenine geçtim.
+- CI'ın ilk çalışmasında AWS rolüne giriş reddedildi. CloudTrail'deki reddedilen
+  AssumeRoleWithWebIdentity kaydında GitHub token'ının `sub` değeri göründü: GitHub bu repo için
+  kullanıcı/repo ID'li (değiştirilemez) biçimi kullanıyor. Güven kuralları buna göre düzeltildi.

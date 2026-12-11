@@ -107,3 +107,15 @@ Yaygın ve çalışan desene geçildi: "Cloud Shop - AWS federation" kaydı (kim
 audience), `requested_access_token_version = 1` → issuer `https://sts.windows.net/<tenant>/`,
 aud `api://<client-id>`. AWS OIDC sağlayıcısı bu issuer'a güvenir; trust policy `aud` + `sub`.
 API token'ın gizli olmayan alanlarını (iss, aud, ver, kid, sub) loglar — token'ın kendisi asla.
+
+**D19 — CI/CD kimlikleri ayrı `infra/cicd` stack'inde, sadece yerelde uygulanır (11 Ara).**
+GitHub Actions Azure'a ve AWS'ye OIDC ile girer; repoda/GitHub'da bulut anahtarı yok.
+Azure: "Cloud Shop - GitHub Actions" kaydı, iki federated credential (PR'lar, `production`
+environment), abonelikte Contributor + `rg-cloudshop`'ta RBAC Admin + state'e blob yazma + Graph
+(kendi sahip olduğu kayıtları yönetme). Ödünleşim: tek kişilik öğrenci aboneliği için geniş;
+PR ve deploy için ayrı Azure kimlikleri bir geliştirme fikri.
+AWS: PR'lar için salt okunur rol (`ReadOnlyAccess`), deploy için PowerUser + sadece uygulamanın
+kendi IAM rolleri/Entra sağlayıcısı üzerinde IAM yetkisi: pipeline kendi yetkisini genişletemez.
+GitHub bu repo için OIDC `sub`'ı değiştirilemez biçimde gönderiyor:
+`repo:Bozkurt-FeyizAli@153587792/cloud-shop@1491302513:pull_request` (CloudTrail'de görüldü);
+güven kuralları bu biçime göre (silinip aynı adla açılan bir repo bu güveni kullanamaz).

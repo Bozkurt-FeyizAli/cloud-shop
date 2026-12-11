@@ -5,8 +5,8 @@ locals {
   #   pull requests of this repo  -> terraform plan
   #   jobs in the "production" environment (main branch only) -> apply + deploy
   github_subjects = {
-    pull-request = "repo:${var.github_repository}:pull_request"
-    production   = "repo:${var.github_repository}:environment:production"
+    pull-request = "repo:${var.github_subject_repo}:pull_request"
+    production   = "repo:${var.github_subject_repo}:environment:production"
   }
 }
 
