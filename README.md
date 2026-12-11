@@ -21,7 +21,7 @@ _TODO: diagram (docs/img/architecture.png)_
 | Product images | AWS S3 (private bucket) | Browser uploads straight to S3 with a presigned URL issued by the API; reads also use presigned URLs |
 | Event-driven function | AWS Lambda, Python 3.13 + Pillow (S3 `ObjectCreated` on `uploads/`) | Creates a 320 px JPEG thumbnail under `thumbs/` |
 | Cross-cloud identity | Azure managed identity → Entra token → AWS STS `AssumeRoleWithWebIdentity` | The API on Azure gets short-lived AWS credentials; **no AWS keys anywhere** |
-| Analytics | Google Analytics 4 | Custom events `add_to_cart`, `purchase_complete` |
+| Analytics | Google Analytics 4 | Custom events `add_to_cart`, `purchase_complete`, `upload_product_image` (`frontend/src/app/core/analytics.service.ts`) |
 | Container image | GitHub Container Registry | Free (Azure Container Registry is not) |
 | Infrastructure as code | Terraform, one stack per cloud, remote state in Azure Storage | |
 | CI/CD | GitHub Actions with OIDC to Azure and AWS | No long-lived cloud keys |
