@@ -9,7 +9,7 @@ resource "random_uuid" "role_admin" {}
 resource "azuread_application" "shop" {
   display_name     = "Cloud Shop"
   sign_in_audience = "AzureADMyOrg" # only accounts of this directory
-  owners           = [data.azuread_client_config.current.object_id]
+  owners           = local.owners
 
   api {
     # v2 tokens: issuer https://login.microsoftonline.com/<tenant>/v2.0, audience = client id
@@ -65,7 +65,7 @@ resource "azuread_application_identifier_uri" "shop" {
 
 resource "azuread_service_principal" "shop" {
   client_id = azuread_application.shop.client_id
-  owners    = [data.azuread_client_config.current.object_id]
+  owners    = local.owners
 }
 
 # The SPA calls its own API: grant the delegated scope tenant-wide so users are not asked
@@ -91,7 +91,7 @@ resource "azuread_app_role_assignment" "admin" {
 resource "azuread_application" "aws_federation" {
   display_name     = "Cloud Shop - AWS federation"
   sign_in_audience = "AzureADMyOrg"
-  owners           = [data.azuread_client_config.current.object_id]
+  owners           = local.owners
 
   api {
     requested_access_token_version = 1
@@ -110,5 +110,5 @@ resource "azuread_application_identifier_uri" "aws_federation" {
 # A service principal is needed so Entra can issue tokens for this audience.
 resource "azuread_service_principal" "aws_federation" {
   client_id = azuread_application.aws_federation.client_id
-  owners    = [data.azuread_client_config.current.object_id]
+  owners    = local.owners
 }

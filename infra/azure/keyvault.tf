@@ -13,11 +13,12 @@ resource "azurerm_key_vault" "main" {
   depends_on = [azurerm_resource_provider_registration.this]
 }
 
-# Whoever runs Terraform (me locally, the CI identity in GitHub Actions) may write secrets.
+# The operators and the GitHub Actions identity may write secrets (see cicd.tf).
 resource "azurerm_role_assignment" "deployer_kv_secrets" {
+  for_each             = local.deployers
   scope                = azurerm_key_vault.main.id
   role_definition_name = "Key Vault Secrets Officer"
-  principal_id         = data.azurerm_client_config.current.object_id
+  principal_id         = each.value
 }
 
 # The API's identity may only read secrets.
