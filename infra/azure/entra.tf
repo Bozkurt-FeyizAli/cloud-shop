@@ -83,3 +83,32 @@ resource "azuread_app_role_assignment" "admin" {
   principal_object_id = each.value
   resource_object_id  = azuread_service_principal.shop.object_id
 }
+
+# --- Keyless Azure -> AWS federation (docs/decisions.md D6, D18) ---------------------------
+# The API's managed identity asks Entra for a token whose audience is this app. Tokens are
+# version 1 (issuer https://sts.windows.net/<tenant>/), the format AWS IAM validates reliably
+# for Entra. No secrets: the app has no credentials, it only names the audience.
+resource "azuread_application" "aws_federation" {
+  display_name     = "Cloud Shop - AWS federation"
+  sign_in_audience = "AzureADMyOrg"
+  owners           = [data.azuread_client_config.current.object_id]
+
+  api {
+    requested_access_token_version = 1
+  }
+
+  lifecycle {
+    ignore_changes = [identifier_uris]
+  }
+}
+
+resource "azuread_application_identifier_uri" "aws_federation" {
+  application_id = azuread_application.aws_federation.id
+  identifier_uri = "api://${azuread_application.aws_federation.client_id}"
+}
+
+# A service principal is needed so Entra can issue tokens for this audience.
+resource "azuread_service_principal" "aws_federation" {
+  client_id = azuread_application.aws_federation.client_id
+  owners    = [data.azuread_client_config.current.object_id]
+}

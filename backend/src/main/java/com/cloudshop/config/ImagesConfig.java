@@ -26,8 +26,9 @@ public class ImagesConfig {
     ImageStorage imageStorage(@Value("${app.images.bucket}") String bucket,
                               @Value("${app.images.region}") String region,
                               @Value("${app.images.role-arn}") String roleArn,
-                              @Value("${app.images.azure-client-id}") String azureClientId) {
-        if (bucket.isBlank() || roleArn.isBlank() || region.isBlank()) {
+                              @Value("${app.images.azure-client-id}") String azureClientId,
+                              @Value("${app.images.federation-audience}") String audience) {
+        if (bucket.isBlank() || roleArn.isBlank() || region.isBlank() || audience.isBlank()) {
             return ImageStorage.disabled();
         }
         StsClient sts = StsClient.builder()
@@ -41,7 +42,7 @@ public class ImagesConfig {
                 .refreshRequest(() -> AssumeRoleWithWebIdentityRequest.builder()
                         .roleArn(roleArn)
                         .roleSessionName("cloudshop-api")
-                        .webIdentityToken(AzureManagedIdentityToken.fetch(azureClientId))
+                        .webIdentityToken(AzureManagedIdentityToken.fetch(azureClientId, audience))
                         .build())
                 .build();
         S3Presigner presigner = S3Presigner.builder()

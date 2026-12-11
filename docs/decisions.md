@@ -98,3 +98,12 @@ Bedel: link her yanıtta değiştiği için tarayıcı önbelleği zayıf (küç
 AWS stack Azure'dan tenant, API kimliği object id'si, site adresini; Azure stack AWS'den bucket,
 rol ARN'i, bölgeyi okur (`terraform_remote_state`, aynı Azure Storage). Döngüyü kırmak için Azure
 tarafında `defaults` var. İlk kurulum sırası: azure → aws → azure. Sonrasında her sıra çalışır.
+
+**D18 — Federasyon token'ı: `api://AzureADTokenExchange` yerine ayrı Entra kaydı, v1 token (11 Ara).**
+İlk deneme (aud `api://AzureADTokenExchange`, issuer `login.microsoftonline.com/<tenant>/v2.0`) AWS
+STS'de hep `InvalidIdentityToken: could not be validated` verdi. Önce sertifika parmak izi sanıldı
+(login.microsoftonline.com iki farklı zincir sunuyor; ikisi de eklendi) ama hata sürdü.
+Yaygın ve çalışan desene geçildi: "Cloud Shop - AWS federation" kaydı (kimlik bilgisi yok, sadece
+audience), `requested_access_token_version = 1` → issuer `https://sts.windows.net/<tenant>/`,
+aud `api://<client-id>`. AWS OIDC sağlayıcısı bu issuer'a güvenir; trust policy `aud` + `sub`.
+API token'ın gizli olmayan alanlarını (iss, aud, ver, kid, sub) loglar — token'ın kendisi asla.

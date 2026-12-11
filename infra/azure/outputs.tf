@@ -43,3 +43,8 @@ output "entra_api_scope" {
 output "api_identity_principal_id" {
   value = azurerm_user_assigned_identity.api.principal_id
 }
+
+# Audience (aud claim) of the tokens the API presents to AWS STS.
+output "aws_federation_audience" {
+  value = azuread_application_identifier_uri.aws_federation.identifier_uri
+}

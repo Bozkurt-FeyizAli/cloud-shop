@@ -4,7 +4,12 @@
 
 resource "aws_iam_openid_connect_provider" "entra" {
   url            = "https://${local.entra_issuer}"
-  client_id_list = [var.entra_token_audience]
+  client_id_list = [local.entra_audience]
+
+  # AWS checks the TLS certificates of the hosts where it reads Entra's discovery document and
+  # signing keys (sts.windows.net, login.windows.net, login.microsoftonline.com) against these
+  # thumbprints. Microsoft serves more than one certificate chain, so all CA certificates are listed.
+  thumbprint_list = var.entra_tls_thumbprints
 }
 
 resource "aws_iam_role" "api" {
@@ -18,7 +23,7 @@ resource "aws_iam_role" "api" {
       Action    = "sts:AssumeRoleWithWebIdentity"
       Condition = {
         StringEquals = {
-          "${local.entra_issuer}:aud" = var.entra_token_audience
+          "${local.entra_issuer}:aud" = local.entra_audience
           # only the API's managed identity (its object id) may assume this role
           "${local.entra_issuer}:sub" = local.azure.api_identity_principal_id
         }

@@ -14,8 +14,10 @@ data "terraform_remote_state" "azure" {
 }
 
 locals {
-  azure          = data.terraform_remote_state.azure.outputs
-  entra_issuer   = "login.microsoftonline.com/${local.azure.entra_tenant_id}/v2.0"
+  azure = data.terraform_remote_state.azure.outputs
+  # v1 Entra token issuer (no scheme; trailing slash is part of the issuer)
+  entra_issuer   = "sts.windows.net/${local.azure.entra_tenant_id}/"
+  entra_audience = local.azure.aws_federation_audience
   web_origins    = [local.azure.web_url, "http://localhost:4200"]
   bucket_name    = "${var.project}-images-${random_string.suffix.result}"
   lambda_name    = "${var.project}-thumbnail"

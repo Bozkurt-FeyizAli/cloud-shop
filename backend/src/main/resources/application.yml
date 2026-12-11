@@ -32,3 +32,5 @@ app:
     role-arn: ${AWS_ROLE_ARN:}
     # client id of the Azure user-assigned managed identity whose token AWS trusts
     azure-client-id: ${AZURE_CLIENT_ID:}
+    # audience of that token (identifier URI of the "AWS federation" app registration)
+    federation-audience: ${AWS_FEDERATION_AUDIENCE:}

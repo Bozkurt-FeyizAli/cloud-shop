@@ -107,11 +107,16 @@ resource "azurerm_container_app" "api" {
         value = azuread_application.shop.client_id
       }
       # Product images on AWS S3, reached with keyless cross-cloud federation (D6):
-      # the managed identity (AZURE_CLIENT_ID) gets an Entra token, AWS STS exchanges it for
+      # the managed identity (AZURE_CLIENT_ID) gets an Entra token for AWS_FEDERATION_AUDIENCE,
+      # AWS STS exchanges it for
       # short-lived credentials of AWS_ROLE_ARN.
       env {
         name  = "AZURE_CLIENT_ID"
         value = azurerm_user_assigned_identity.api.client_id
+      }
+      env {
+        name  = "AWS_FEDERATION_AUDIENCE"
+        value = azuread_application_identifier_uri.aws_federation.identifier_uri
       }
       env {
         name  = "AWS_REGION"
