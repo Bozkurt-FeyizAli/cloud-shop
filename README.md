@@ -193,6 +193,10 @@ except MySQL scales to zero or is billed per request. Budget alerts of USD 5 exi
 0.0002, MySQL 0.00), AWS **USD 0.00**. Azure cost data can lag by up to two days.
 
 ![Azure cost](docs/img/cost-azure.png)
+
+GA4 real-time view with the custom event `add_to_cart`:
+
+![GA4 realtime](docs/img/ga4-realtime.png)
 ![AWS cost](docs/img/cost-aws.png)
 
 ## Demo video

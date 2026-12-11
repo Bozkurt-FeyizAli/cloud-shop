@@ -70,8 +70,8 @@ Sırayla göster (önceden prova et, ürün/kategori hazır olsun):
 | 9 | S3 bucket "Block all public access: On" | AWS adımı | ☐ (hazır: `cloudshop-images-*`; ayrıca dışarıdan erişim 403) |
 | 10 | Lambda'nın S3 tetikleyicisi + CloudWatch log satırı | AWS adımı | ☐ (hazır: Lambda → Configuration → Triggers; CloudWatch'ta `thumbnail_created`) |
 | 10b | IAM → Identity providers → login.microsoftonline.com/…/v2.0 ve `cloudshop-api-from-azure` rolünün trust policy'si | AWS adımı | ☐ |
-| 11 | GA4 Realtime'da `add_to_cart` | GA4 adımı | ☐ (çalıştığı görüldü 11 Ara; ekran görüntüsü → `docs/img/ga4-realtime.png`) |
-| 12 | Azure Cost Management ve AWS Billing gerçek maliyet | Video öncesi | ☐ → `docs/img/cost-azure.png`, `docs/img/cost-aws.png` (README bunlara bağlı) |
+| 11 | GA4 Realtime'da `add_to_cart` | GA4 adımı | ✅ `img/ga4-realtime.png` (harita/konum kapatıldı) |
+| 12 | Azure Cost Management ve AWS Billing gerçek maliyet | Video öncesi | Azure ✅ `img/cost-azure.png` (< 0,01 $); AWS ☐ `img/cost-aws.png` |
 | 13 | `terraform destroy` sonrası boş resource group | Video sonrası | ☐ |
 
 ---
