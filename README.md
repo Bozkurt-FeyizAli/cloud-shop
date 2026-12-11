@@ -31,9 +31,9 @@ _TODO: diagram (docs/img/architecture.png)_
 ```
 backend/    Spring Boot API (see docs/api.md for the endpoints)
 frontend/   Angular app
-infra/      Terraform: azure/ and aws/ stacks, bootstrap/ script for the state storage
+infra/      Terraform: azure/ and aws/ (the app), cicd/ (GitHub OIDC identities), bootstrap/ (state storage)
 functions/  AWS Lambda source (thumbnail) + build script + tests
-.github/    GitHub Actions workflows               (TODO)
+.github/    GitHub Actions: ci.yml (PR checks + plan), deploy.yml (apply + deploy), helper scripts
 docs/       API contract, decisions, plan, presentation notes (Turkish)
 ```
 
@@ -60,7 +60,43 @@ cd frontend && npm install && npx ng serve
 
 ## Deploy
 
-_TODO_
+Normal changes go through a pull request; nothing is deployed by hand.
+
+| Event | Workflow | What runs | Cloud access |
+|---|---|---|---|
+| Pull request to `main` | `.github/workflows/ci.yml` | API tests, Lambda tests, Angular build, Docker build, `terraform fmt` + **plan** for Azure and AWS; plan summary posted as a PR comment | OIDC: Azure app (federated credential for PRs), AWS **read-only** role |
+| Merge to `main` | `.github/workflows/deploy.yml` | image → GHCR, **apply** Azure then AWS, roll out the API image on Container Apps, build + upload the site | OIDC in the `production` environment (main only): Azure app, AWS deploy role |
+
+There are **no cloud keys in GitHub**. The repository secrets (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`,
+`AZURE_SUBSCRIPTION_ID`, `AWS_PLAN_ROLE_ARN`, `AWS_DEPLOY_ROLE_ARN`, `AWS_ACCOUNT_ID`,
+`ADMIN_OBJECT_IDS`) are identifiers, stored as secrets only so GitHub masks them in the public logs.
+`GA4_MEASUREMENT_ID` is a repository variable. `main` is protected by a ruleset (pull request and
+the five CI checks required, no force pushes).
+
+### First-time setup (once, from a laptop)
+
+```bash
+az login && aws login --profile cloud-shop
+export ARM_SUBSCRIPTION_ID=$(az account show --query id -o tsv) AWS_PROFILE=cloud-shop
+
+# 1. Terraform state storage (the only resource made outside Terraform)
+SA=<unique-name> bash infra/bootstrap/state-storage.sh
+
+# 2. Identities for GitHub Actions (applied locally only, the pipeline cannot change them)
+echo 'admin_object_ids = ["<your Entra object id>"]' > infra/cicd/admin.auto.tfvars
+terraform -chdir=infra/cicd init -backend-config=backend.hcl && terraform -chdir=infra/cicd apply
+
+# 3. First apply of the app stacks (order matters once: azure -> aws -> azure)
+cp infra/cicd/admin.auto.tfvars infra/azure/
+bash functions/thumbnail/build.sh
+for s in azure aws azure; do terraform -chdir=infra/$s init -backend-config=backend.hcl && terraform -chdir=infra/$s apply; done
+
+# 4. Put `terraform -chdir=infra/cicd output` values into the GitHub repository secrets,
+#    create the `production` environment (deployment branch: main), then merge a PR.
+```
+
+Tear down after the demo: `terraform destroy` in `infra/aws`, `infra/azure`, `infra/cicd` (in this
+order), then delete the `rg-cloudshop-tfstate` resource group.
 
 ## Resources created by hand
 

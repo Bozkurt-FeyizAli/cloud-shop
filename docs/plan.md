@@ -16,7 +16,7 @@ Tek kişilik proje. Her adım bitince işaretle; sonuçları ve tarihleri en alt
 - [x] **5. AWS** — private S3 bucket, Lambda (thumbnail), S3 event, IAM; API'de presigned URL ucu;
       Azure → AWS kimlik doğrulaması (bkz. decisions.md D6)
 - [x] **6. GA4** — property + web stream, measurement id'yi CI'a ver, Realtime'da olayı gör
-- [ ] **7. CI/CD** — PR: backend test, frontend build, `terraform fmt/validate/plan`; main: apply + deploy;
+- [x] **7. CI/CD** — PR: backend test, frontend build, `terraform fmt/validate/plan`; main: apply + deploy;
       OIDC (Azure federated credential, AWS IAM OIDC role)
 - [ ] **8. README** — diyagram, bulut/neden tablosu, deploy adımları, maliyet + ekran görüntüsü, elle
       oluşturulanlar listesi
@@ -67,3 +67,10 @@ Tek kişilik proje. Her adım bitince işaretle; sonuçları ve tarihleri en alt
   (gizli değil; CI'da GitHub variable olacak). Canlı sitede `page_view` ve özel olay `add_to_cart`
   GA4 Realtime'da görüldü. Ders: `index.html` önbelleğe alınıyordu → `Cache-Control: no-cache`
   (CI deploy adımı da bunu yapmalı). Diğer özel olaylar: `purchase_complete`, `upload_product_image`.
+- 2026-12-11: **Adım 7 bitti ✅** `infra/cicd` (yerelde uygulanır): Entra "GitHub Actions" kaydı +
+  federated credential (PR, production), AWS GitHub OIDC + plan (salt okunur) / deploy rolleri.
+  `ci.yml`: 5 kontrol + PR'a ID'siz plan yorumu. `deploy.yml`: image → apply Azure, AWS → API + site.
+  PR #4: ilk çalıştırmada AWS reddetti — GitHub bu repo için `sub`'ı ID'li (değiştirilemez) biçimde
+  gönderiyor (CloudTrail), D19. Merge sonrası deploy: `image` testinde 1 kez rastgele hata (yeniden
+  denemede geçti), `infra` (OIDC ile apply, Lambda güncellendi) ve `app` ✅. Elle deploy artık yok.
+  Kalan: rastgele kırılan testin kök nedeni (ilk denemenin logu bekleniyor).
