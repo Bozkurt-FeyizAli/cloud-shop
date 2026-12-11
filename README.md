@@ -5,11 +5,65 @@ A small online shop (categories, products, cart, orders, admin product managemen
 Built for the Cloud Computing course project. The grade is about the cloud architecture, so the
 app is intentionally small.
 
-> Status: work in progress. Sections marked _TODO_ are filled in as the infrastructure is built.
+**Live:** https://stcloudshopwebsekri.z36.web.core.windows.net (may be torn down after grading,
+see *Tear down*). API health: `/api/health` on the Container App.
 
 ## Architecture
 
-_TODO: diagram (docs/img/architecture.png)_
+```mermaid
+flowchart LR
+  user(["User's browser"])
+
+  subgraph GH["GitHub"]
+    gha["GitHub Actions<br/>ci.yml · deploy.yml"]
+    ghcr[("GHCR<br/>API image")]
+  end
+
+  subgraph AZ["Azure · Poland Central"]
+    entra["Microsoft Entra ID<br/>sign-in · Admin app role"]
+    web["Storage static website<br/>Angular SPA"]
+    api["Container Apps<br/>Spring Boot API<br/>managed identity"]
+    kv["Key Vault<br/>db-password"]
+    db[("MySQL Flexible<br/>B1ms")]
+    state[("Storage<br/>Terraform state")]
+  end
+
+  subgraph AWS["AWS · eu-central-1"]
+    sts["IAM OIDC provider + STS<br/>trusts Entra tokens"]
+    s3[("S3 private bucket<br/>uploads/ · thumbs/")]
+    lambda["Lambda thumbnail<br/>Python 3.13 + Pillow"]
+    logs["CloudWatch Logs"]
+  end
+
+  ga4["Google Analytics 4"]
+
+  user -->|"1 HTTPS"| web
+  user -->|"2 sign in"| entra
+  user -->|"3 REST + Bearer token"| api
+  user -->|"4 presigned PUT / GET"| s3
+  user -.->|"custom events"| ga4
+
+  api -->|"JPA over TLS"| db
+  api -->|"Key Vault reference"| kv
+  api -->|"Entra token → AssumeRoleWithWebIdentity"| sts
+  api -->|"presigned URLs"| s3
+  s3 -->|"ObjectCreated uploads/"| lambda
+  lambda -->|"writes thumbs/"| s3
+  lambda --> logs
+
+  gha -->|"OIDC"| entra
+  gha -->|"OIDC"| sts
+  gha -->|"push image"| ghcr
+  ghcr -->|"pull"| api
+  gha -->|"plan / apply"| state
+```
+
+**How the two clouds talk:** the API on Azure gets short-lived AWS credentials **without any key**:
+its managed identity asks Entra ID for a token (audience: a credential-less "AWS federation" app),
+and AWS STS exchanges it for the role `cloudshop-api-from-azure`, whose trust policy only accepts
+that identity (`aud` + `sub`). With those credentials the API signs presigned S3 URLs; the browser
+uploads the file directly to S3, the upload event triggers the Lambda, and the API derives the
+thumbnail key, so AWS never needs to call back to Azure.
 
 | Component | Cloud / service | Why |
 |---|---|---|
@@ -23,7 +77,7 @@ _TODO: diagram (docs/img/architecture.png)_
 | Cross-cloud identity | Azure managed identity → Entra token → AWS STS `AssumeRoleWithWebIdentity` | The API on Azure gets short-lived AWS credentials; **no AWS keys anywhere** |
 | Analytics | Google Analytics 4 | Custom events `add_to_cart`, `purchase_complete`, `upload_product_image` (`frontend/src/app/core/analytics.service.ts`) |
 | Container image | GitHub Container Registry | Free (Azure Container Registry is not) |
-| Infrastructure as code | Terraform, one stack per cloud, remote state in Azure Storage | |
+| Infrastructure as code | Terraform: `infra/azure`, `infra/aws` (the app), `infra/cicd` (pipeline identities); remote state in Azure Storage | Both app stacks read each other's outputs from the shared remote state |
 | CI/CD | GitHub Actions with OIDC to Azure and AWS | No long-lived cloud keys |
 
 ## Repository layout
@@ -106,13 +160,69 @@ order), then delete the `rg-cloudshop-tfstate` resource group.
 | Budget alerts (Azure, AWS) | Portal | Required before any resource is created. |
 | AWS IAM user `cloud-shop-admin` (console + MFA, no access keys) | Console | Used only for local `aws login`; CI uses an OIDC role instead. |
 
+## Security notes
+
+- **No long-lived cloud credentials anywhere**: GitHub → Azure/AWS uses OIDC; Azure → AWS uses
+  Entra-token federation; the API reads the DB password through a Key Vault reference.
+- **No secret in the Terraform state**: the MySQL password is an `ephemeral` value sent only to
+  write-only arguments (`administrator_password_wo`, `value_wo`).
+- **Least privilege where it was cheap**: pull requests get a read-only AWS role; the AWS deploy role
+  cannot modify its own IAM; the Lambda can only read `uploads/` and write `thumbs/`; the API role can
+  only presign within the image bucket.
+- **Private data stores**: S3 blocks all public access and denies non-TLS requests; Storage accounts
+  have shared keys disabled.
+- **The API trusts only Entra**: signature, issuer, audience and expiry of every bearer token are
+  checked; the user and their role always come from the token, never from the URL.
+
 ## Cost
 
-_TODO: estimate table and a screenshot of the real cost._
+Region and SKU choices follow the free offers (student subscription + AWS free tier). Everything
+except MySQL scales to zero or is billed per request. Budget alerts of USD 5 exist on both accounts.
+
+| Service | Choice | Expected / month |
+|---|---|---|
+| Container Apps | Consumption profile, min 0 replicas | 0 (monthly free grant) |
+| MySQL Flexible Server | B1ms, 20 GB | 0 with the 12-month free offer (else ≈ 15; stopped when idle) |
+| Storage (site + state), Key Vault, Log Analytics | static website, LRS; per-operation; 0.5 GB/day cap | < 0.10 |
+| Entra ID | app registrations | 0 |
+| S3, Lambda, CloudWatch Logs | a few MB; < 1 000 invocations | 0 (free tier) |
+| GitHub Actions, GHCR, GA4 | public repository / public package | 0 |
+| **Total** | | **≈ 0 – 1 USD** (limit: 30) |
+
+**Actual cost** (month to date, 11 December 2026): Azure **USD 0.0006** (Key Vault 0.0004, Storage
+0.0002, MySQL 0.00), AWS **USD 0.00** (free plan, budget status OK). Azure cost data can lag by up to
+two days.
+
+![Azure cost](docs/img/cost-azure.png)
+
+GA4 real-time view with the custom event `add_to_cart`:
+
+![GA4 realtime](docs/img/ga4-realtime.png)
+![AWS cost](docs/img/cost-aws.png)
 
 ## Demo video
 
-_TODO: link_
+_Link added after recording (YouTube, unlisted)._
+
+## What I would improve
+
+- Separate, narrower Azure identities for `plan` and `apply` (today one identity with Contributor).
+- Private networking: VNet-integrated Container Apps and a private endpoint for MySQL instead of
+  "allow Azure services".
+- A staging environment (second Terraform workspace) and preview deployments per pull request.
+- CloudFront in front of the image bucket, cached thumbnails instead of per-response presigned URLs.
+- Application Insights + alerts; a custom domain with a managed certificate.
+
+## Lessons learned (short)
+
+- The student subscription only allows five EU regions; Static Web Apps and MySQL B1ms availability
+  shaped the architecture (Poland Central, static website on Storage).
+- New Container Apps environments default to *Express* mode, which rejects Key Vault references; the
+  mode is set explicitly through `azapi`.
+- AWS STS could not validate managed identity tokens for `api://AzureADTokenExchange`; a dedicated
+  Entra app issuing v1 tokens works.
+- GitHub sends the immutable OIDC subject `repo:owner@id/repo@id:…` for this repository; found through
+  the denied `AssumeRoleWithWebIdentity` event in CloudTrail.
 
 ## Contribution
 

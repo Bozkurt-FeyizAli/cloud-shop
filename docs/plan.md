@@ -75,3 +75,6 @@ Tek kişilik proje. Her adım bitince işaretle; sonuçları ve tarihleri en alt
   denemede geçti), `infra` (OIDC ile apply, Lambda güncellendi) ve `app` ✅. Elle deploy artık yok.
   Rastgele "test" hatası aslında Maven wrapper'ın Maven'ı indirirken ağ hatası almasıymış;
   CI artık runner'daki hazır `mvn`'i kullanıyor.
+- 2026-12-11: README: Mermaid mimari diyagramı, güvenlik notları, maliyet (tahmin + gerçek: Azure
+  0,0006 $, MySQL 0 $ → öğrenci ücretsiz teklifi geçerli; AWS 0 $), geliştirmeler, öğrenilenler.
+  Bekleyen: maliyet ekran görüntüleri (`docs/img/cost-azure.png`, `cost-aws.png`), video linki.
