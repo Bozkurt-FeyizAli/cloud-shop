@@ -25,3 +25,10 @@ spring:
 
 app:
   cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  # Product images on AWS S3. Empty bucket/role = image upload disabled (local runs, tests).
+  images:
+    bucket: ${IMAGES_BUCKET:}
+    region: ${AWS_REGION:}
+    role-arn: ${AWS_ROLE_ARN:}
+    # client id of the Azure user-assigned managed identity whose token AWS trusts
+    azure-client-id: ${AZURE_CLIENT_ID:}

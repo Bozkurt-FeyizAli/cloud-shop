@@ -27,13 +27,12 @@ public class Product {
     @Column(nullable = false)
     private int stock;
 
-    /** Original image (later: object in the private S3 bucket). */
-    @Column(length = 1000)
-    private String imageUrl;
-
-    /** Small image produced by the AWS Lambda after upload. */
-    @Column(length = 1000)
-    private String thumbnailUrl;
+    /**
+     * S3 object key of the original image in the private bucket (uploads/products/{id}/...).
+     * The thumbnail key is derived from it (ImageKeys.thumbnailKey); URLs are presigned per response.
+     */
+    @Column(length = 300)
+    private String imageKey;
 
     @ManyToOne(optional = false)
     private Category category;

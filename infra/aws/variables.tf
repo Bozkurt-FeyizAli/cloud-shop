@@ -9,3 +9,9 @@ variable "project" {
   type        = string
   default     = "cloudshop"
 }
+
+variable "entra_token_audience" {
+  description = "aud claim of the managed identity token the API sends to AWS STS."
+  type        = string
+  default     = "api://AzureADTokenExchange"
+}

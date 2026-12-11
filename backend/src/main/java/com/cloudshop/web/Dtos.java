@@ -1,11 +1,14 @@
 package com.cloudshop.web;
 
 import com.cloudshop.domain.*;
+import com.cloudshop.images.ImageKeys;
+import com.cloudshop.images.ImageStorage;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 /** Request/response shapes. Kept in one file because they are tiny; see docs/api.md. */
 public final class Dtos {
@@ -22,10 +25,11 @@ public final class Dtos {
     public record ProductDto(Long id, String name, String description, BigDecimal price, int stock,
                              String imageUrl, String thumbnailUrl, Long categoryId, String categoryName,
                              Instant createdAt) {
-        public static ProductDto of(Product p) {
+        /** Image URLs are short-lived presigned S3 links (the bucket is private). */
+        public static ProductDto of(Product p, ImageStorage images) {
             return new ProductDto(p.getId(), p.getName(), p.getDescription(), p.getPrice(), p.getStock(),
-                    p.getImageUrl(), p.getThumbnailUrl(), p.getCategory().getId(), p.getCategory().getName(),
-                    p.getCreatedAt());
+                    images.presignGet(p.getImageKey()), images.presignGet(ImageKeys.thumbnailKey(p.getImageKey())),
+                    p.getCategory().getId(), p.getCategory().getName(), p.getCreatedAt());
         }
     }
 
@@ -33,17 +37,23 @@ public final class Dtos {
                                @Size(max = 2000) String description,
                                @NotNull @DecimalMin("0.00") BigDecimal price,
                                @Min(0) int stock,
-                               @NotNull Long categoryId,
-                               @Size(max = 1000) String imageUrl) {}
+                               @NotNull Long categoryId) {}
+
+    public record UploadRequest(@NotBlank String contentType) {}
+
+    /** The browser PUTs the file to uploadUrl with these headers, then calls PUT /image with key. */
+    public record UploadUrlDto(String uploadUrl, String key, Map<String, String> headers) {}
+
+    public record SetImage(@NotBlank @Size(max = 300) String key) {}
 
     public record MeDto(Long id, String email, String displayName, boolean admin) {}
 
     public record CartItemDto(Long id, Long productId, String productName, String imageUrl,
                               BigDecimal unitPrice, int quantity, BigDecimal lineTotal) {
-        public static CartItemDto of(CartItem i) {
+        public static CartItemDto of(CartItem i, ImageStorage images) {
             Product p = i.getProduct();
             return new CartItemDto(i.getId(), p.getId(), p.getName(),
-                    p.getThumbnailUrl() != null ? p.getThumbnailUrl() : p.getImageUrl(),
+                    images.presignGet(ImageKeys.thumbnailKey(p.getImageKey())),
                     p.getPrice(), i.getQuantity(), p.getPrice().multiply(BigDecimal.valueOf(i.getQuantity())));
         }
     }

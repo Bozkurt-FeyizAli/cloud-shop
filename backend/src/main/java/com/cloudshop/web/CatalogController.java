@@ -70,6 +70,18 @@ public class CatalogController {
         return catalog.updateProduct(id, in);
     }
 
+    @PostMapping("/products/{id}/image-upload-url")
+    @PreAuthorize("hasRole('Admin')")
+    public UploadUrlDto imageUploadUrl(@PathVariable Long id, @Valid @RequestBody UploadRequest in) {
+        return catalog.createImageUpload(id, in);
+    }
+
+    @PutMapping("/products/{id}/image")
+    @PreAuthorize("hasRole('Admin')")
+    public ProductDto setImage(@PathVariable Long id, @Valid @RequestBody SetImage in) {
+        return catalog.setImage(id, in);
+    }
+
     @DeleteMapping("/products/{id}")
     @PreAuthorize("hasRole('Admin')")
     @ResponseStatus(HttpStatus.NO_CONTENT)

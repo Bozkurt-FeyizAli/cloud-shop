@@ -54,3 +54,8 @@ Tek kişilik proje. Her adım bitince işaretle; sonuçları ve tarihleri en alt
   arayüz static website'a elle yüklendi (prod derleme + yer tutucular sed ile). Site:
   `https://stcloudshopwebsekri.z36.web.core.windows.net`. Bu elle deploy adımları adım 7'de CI'a taşınacak.
   Not: static website derin linklerde içerik doğru ama HTTP durumu 404 (bilinen sınırlama).
+- 2026-12-11: Adım 5 altyapısı kuruldu (dal `aws/images`): S3 (private, TLS-only, CORS), Lambda
+  python3.13 + Pillow (S3 `uploads/` olayı), Entra → AWS OIDC federasyonu + rol. Lambda CLI ile test
+  edildi ✅ (1600×900 → 320 px JPEG, CloudWatch'ta `thumbnail_created`), bucket dışarıdan 403 ✅.
+  API: presigned upload/GET, `imageKey`; arayüz: admin resim yükleme. Backend 15 test, Lambda 4 test ✅.
+  Kalan: yeni API imajı (PR → GHCR) ve bulutta uçtan uca yükleme testi.

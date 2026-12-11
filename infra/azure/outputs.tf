@@ -38,3 +38,8 @@ output "entra_client_id" {
 output "entra_api_scope" {
   value = "api://${azuread_application.shop.client_id}/access_as_user"
 }
+
+# Used by the AWS stack to trust this identity (sub claim of its Entra tokens).
+output "api_identity_principal_id" {
+  value = azurerm_user_assigned_identity.api.principal_id
+}

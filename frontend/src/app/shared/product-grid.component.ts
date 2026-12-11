@@ -11,7 +11,7 @@ import { Product } from '../core/models';
       @for (p of products(); track p.id) {
         <a class="card" [routerLink]="['/products', p.id]">
           @if (p.thumbnailUrl || p.imageUrl; as src) {
-            <img class="card-img" [src]="src" [alt]="p.name" />
+            <img class="card-img" [src]="src" [alt]="p.name" (error)="useOriginal($event, p)" />
           } @else {
             <div class="card-img placeholder">Resim yok</div>
           }
@@ -30,4 +30,10 @@ import { Product } from '../core/models';
 })
 export class ProductGridComponent {
   products = input.required<Product[]>();
+
+  /** The Lambda may not have produced the thumbnail yet: fall back to the original image. */
+  useOriginal(event: Event, p: Product) {
+    const img = event.target as HTMLImageElement;
+    if (p.imageUrl && img.src !== p.imageUrl) img.src = p.imageUrl;
+  }
 }

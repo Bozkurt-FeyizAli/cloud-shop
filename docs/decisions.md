@@ -31,10 +31,14 @@ Container Registry'de (public paket) tutulur. Bedeli: soğuk başlangıç 20–4
 Eski proje MySQL; JPA kodu değişmeden çalışır. Azure SQL ücretsiz teklif SQL Server lehçesi
 ister. Ücretsiz değilse sadece demo günlerinde açık tutulacak.
 
-**D6 — Azure → AWS kimlik: açık (AWS adımında karar).**
-Seçenek A: API'nin managed identity token'ı ile AWS IAM role (`AssumeRoleWithWebIdentity`,
-Entra OIDC) — hiç anahtar yok, en şık. Seçenek B: kısıtlı IAM kullanıcısı anahtarı Key Vault'ta.
-A denenecek, çalışmazsa B.
+**D6 — Azure → AWS kimlik: anahtarsız federasyon (11 Ara, Seçenek A).**
+API'nin user-assigned managed identity'si Container Apps kimlik ucundan Entra token'ı alır
+(audience `api://AzureADTokenExchange`, issuer `login.microsoftonline.com/<tenant>/v2.0`,
+sub = kimliğin object id'si). AWS'de bu issuer için IAM OIDC provider + rol
+(`cloudshop-api-from-azure`); trust policy `aud` ve `sub`'ı birebir kontrol eder. Java'da
+`StsAssumeRoleWithWebIdentityCredentialsProvider` 1 saatlik kimliği otomatik yeniler.
+Rol yetkisi: `uploads/*` PUT, `uploads/*` + `thumbs/*` GET (sadece presigned link üretmek için).
+Hiçbir yerde AWS anahtarı yok. (Yedek plan B — Key Vault'ta IAM anahtarı — gerekmedi.)
 
 **D7 — Sadeleştirme kapsamı (10 Ara).**
 Çıkanlar: ödeme (Stripe), Google giriş, kendi şifre sistemi, satıcı paneli, şikayet, kargo takibi,
@@ -83,3 +87,14 @@ referanslı secret'ları reddediyor (`ExpressKeyVaultSecretsNotSupported`). `Sta
 bilmediği için sadece ortam `azapi_resource` (API 2026-07-01) ile; uygulama azurerm ile.
 Loglar Azure Monitor diagnostic setting ile Log Analytics'e (çalışma alanı anahtarı state'e girmez).
 Not: abonelik bölge başına **en fazla 1** ortam açabiliyor; silinen ortam bir süre bu kotayı tutuyor.
+
+**D16 — Resim akışı: presigned URL + deterministik küçük resim anahtarı (11 Ara).**
+Dosya API'den geçmez (Container App belleği/ağı yorulmaz): tarayıcı S3'e presigned PUT ile yükler.
+Lambda `uploads/X.ext` → `thumbs/X.jpg` yazar; API aynı anahtarı türettiği için AWS'den Azure'a
+geri çağrı (callback) gerekmez. Bucket private; görüntüleme 1 saatlik presigned GET ile.
+Bedel: link her yanıtta değiştiği için tarayıcı önbelleği zayıf (küçük proje için sorun değil).
+
+**D17 — İki stack birbirinin çıktısını remote state'ten okur (11 Ara).**
+AWS stack Azure'dan tenant, API kimliği object id'si, site adresini; Azure stack AWS'den bucket,
+rol ARN'i, bölgeyi okur (`terraform_remote_state`, aynı Azure Storage). Döngüyü kırmak için Azure
+tarafında `defaults` var. İlk kurulum sırası: azure → aws → azure. Sonrasında her sıra çalışır.

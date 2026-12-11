@@ -64,6 +64,33 @@ class ApiTest {
     }
 
     @Test
+    void imageUploadNeedsAdminAndConfiguredStorage() throws Exception {
+        long productId = createProduct(1);
+        String body = "{\"contentType\":\"image/png\"}";
+        mvc.perform(post("/api/products/" + productId + "/image-upload-url").with(shopper("u1"))
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isForbidden());
+        // tests run without a bucket: the feature reports itself as unavailable
+        mvc.perform(post("/api/products/" + productId + "/image-upload-url").with(admin())
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isServiceUnavailable());
+    }
+
+    @Test
+    void setImageOnlyAcceptsKeysIssuedForThatProduct() throws Exception {
+        long productId = createProduct(1);
+        String foreign = "{\"key\":\"uploads/products/999/00000000-0000-0000-0000-000000000000.png\"}";
+        mvc.perform(put("/api/products/" + productId + "/image").with(admin())
+                        .contentType(MediaType.APPLICATION_JSON).content(foreign))
+                .andExpect(status().isBadRequest());
+        String own = "{\"key\":\"uploads/products/" + productId + "/00000000-0000-0000-0000-000000000000.png\"}";
+        mvc.perform(put("/api/products/" + productId + "/image").with(admin())
+                        .contentType(MediaType.APPLICATION_JSON).content(own))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.imageUrl").doesNotExist()); // no storage configured in tests
+    }
+
+    @Test
     void badPublicParameterIs400Not401() throws Exception {
         mvc.perform(get("/api/products").param("categoryId", "undefined")).andExpect(status().isBadRequest());
         mvc.perform(get("/api/categories/abc")).andExpect(status().isBadRequest());
