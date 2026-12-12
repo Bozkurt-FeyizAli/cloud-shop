@@ -10,4 +10,7 @@ rm -rf build && mkdir build
 python3 -m pip install -q --no-compile -r requirements.txt --target build \
   --platform manylinux_2_28_x86_64 --implementation cp --python-version 3.13 --only-binary=:all:
 cp handler.py build/
+# Same file permissions everywhere (local umask 002 vs. CI 022), so the zip is identical on
+# every machine and Terraform does not see a "change" that is only file modes.
+chmod -R u=rwX,go=rX build
 echo "built: $(du -sh build | cut -f1)"

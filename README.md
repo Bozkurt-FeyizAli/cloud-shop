@@ -159,6 +159,9 @@ order), then delete the `rg-cloudshop-tfstate` resource group.
 | Resource group `rg-cloudshop-tfstate` + storage account `stcloudshoptf03737` (container `tfstate`) | `infra/bootstrap/state-storage.sh` | Holds the Terraform state itself; Terraform cannot store its state in a resource it has not created yet. Shared keys disabled, Entra auth only, versioning + soft delete. |
 | Budget alerts (Azure, AWS) | Portal | Required before any resource is created. |
 | AWS IAM user `cloud-shop-admin` (console + MFA, no access keys) | Console | Used only for local `aws login`; CI uses an OIDC role instead. |
+| Google Analytics 4 property "Cloud Shop" + web stream | analytics.google.com | Not an Azure/AWS resource; the measurement id is passed to the build as the GitHub variable `GA4_MEASUREMENT_ID`. |
+| GitHub repository settings: Actions secrets/variable, `production` environment (deployment branch `main`), `main` ruleset | GitHub UI | Repository configuration, not cloud infrastructure; values come from `terraform -chdir=infra/cicd output`. |
+| AWS Cost Anomaly Detection monitor | Created automatically by AWS for new accounts | Free; kept as an extra cost guard. |
 
 ## Security notes
 
