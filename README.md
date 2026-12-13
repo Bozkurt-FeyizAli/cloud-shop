@@ -205,7 +205,7 @@ GA4 real-time view with the custom event `add_to_cart`:
 
 ## Demo video
 
-_Link added after recording (YouTube, unlisted)._
+[Watch the demo video (Google Drive, 9:24)](https://drive.google.com/file/d/1yHUk-Ku4_EePjTwPIw1AOzdxM3MWoy8g/view?usp=sharing)
 
 ## What I would improve
 
